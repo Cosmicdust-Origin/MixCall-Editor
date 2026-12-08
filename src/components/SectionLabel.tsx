@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
+import { getPlayerVideoId, requestSeek, subscribePlayer } from '@/lib/playerBus'
 import { formatTime } from '@/lib/sectionTime'
 import { pauseOtherYouTubeEmbeds } from '@/lib/youtube'
 
@@ -18,6 +19,7 @@ interface Props {
 // 구간 라벨 배지. 시각과 참고영상이 있으면 눌러서 그 시각부터 인라인 재생한다
 export default function SectionLabel({ blockId, label, comment, badgeClass, time, videoId }: Props) {
   const [open, setOpen] = useState(false)
+  const pinnedVideoId = useSyncExternalStore(subscribePlayer, getPlayerVideoId, () => null)
 
   // 다른 구간이 열리면 이 구간은 닫는다 (한 번에 하나만 재생)
   useEffect(() => {
@@ -37,6 +39,24 @@ export default function SectionLabel({ blockId, label, comment, badgeClass, time
     return (
       <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 min-h-6">
         <span className={`text-xs font-bold px-2 py-0.5 rounded ${badgeClass}`}>{label}</span>
+        {commentEl}
+      </div>
+    )
+  }
+
+  // 상단 고정 플레이어가 같은 영상을 들고 있으면 인라인 대신 그 플레이어를 해당 시각으로 이동
+  if (pinnedVideoId === videoId) {
+    return (
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 min-h-6">
+        <button
+          type="button"
+          onClick={() => requestSeek(videoId, time)}
+          aria-label={`${label} 구간 ${formatTime(time)}부터 상단 영상에서 재생`}
+          className={`text-xs font-bold px-2 py-0.5 rounded ${badgeClass} inline-flex items-center gap-1 hover:opacity-80 transition-opacity`}
+        >
+          {label}
+          <span className="font-normal opacity-80">▶</span>
+        </button>
         {commentEl}
       </div>
     )

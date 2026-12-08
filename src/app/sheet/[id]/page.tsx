@@ -7,7 +7,7 @@ import type { Metadata } from 'next'
 import Comments from '@/components/Comments'
 import LikeButton from '@/components/LikeButton'
 import BookmarkButton from '@/components/BookmarkButton'
-import VideoEmbed from '@/components/VideoEmbed'
+import ReferencePlayer from '@/components/ReferencePlayer'
 import SheetTagEditor from '@/components/SheetTagEditor'
 import SheetBlocks from '@/components/SheetBlocks'
 import { parseSheetView } from '@/lib/sheetSections'
@@ -142,14 +142,7 @@ export default async function SheetPage({ params, searchParams }: {
         </div>
 
         {/* 곡 전체 참고영상 */}
-        {referenceVideos.length > 0 && (
-          <div className="mb-4 bg-white rounded-xl border border-gray-100 shadow-sm p-4 space-y-4">
-            <p className="text-xs font-medium text-gray-400">🎬 참고영상</p>
-            {referenceVideos.map((v, i) => (
-              <VideoEmbed key={i} url={v.url} label={v.label} compact={false} />
-            ))}
-          </div>
-        )}
+        <ReferencePlayer videos={referenceVideos} />
 
         {/* 보기 전환 */}
         <div className="flex justify-end mb-2">
