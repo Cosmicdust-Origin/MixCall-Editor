@@ -14,7 +14,8 @@ export default function SheetSummary({ blocks, referenceVideos, view }: {
   view: 'mix' | 'sections'
 }) {
   const sheetVideoId = referenceVideos?.map(v => parseYouTubeUrl(v.url)?.id).find(Boolean) ?? null
-  const groups = groupSheetSections(blocks).filter(g => g.hasContent && (view === 'mix' || g.section))
+  // 믹스가 없는 구간(1절, 사비 등)도 라벨은 남겨 곡 흐름이 끊기지 않게 한다
+  const groups = groupSheetSections(blocks).filter(g => view === 'mix' || g.section)
 
   if (groups.length === 0) {
     return (
@@ -29,7 +30,7 @@ export default function SheetSummary({ blocks, referenceVideos, view }: {
       {groups.map((group, index) => {
         const { section } = group
         return (
-          <div key={section?.id ?? `pre-${index}`} className={view === 'mix' ? 'mb-4' : 'mb-2'}>
+          <div key={section?.id ?? `pre-${index}`} className={view === 'mix' && group.items.length > 0 ? 'mb-4' : 'mb-2'}>
             {section && (
               <SectionLabel
                 blockId={section.id}

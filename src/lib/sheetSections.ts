@@ -15,7 +15,6 @@ export type SummaryItem =
 export interface SheetSection {
   section: InterludeBlock | null // null = 첫 구간 라벨 이전 블록들
   items: SummaryItem[]
-  hasContent: boolean
 }
 
 // 공백, 탭, 전각 공백, 점자 공백, 한글 채움 문자
@@ -31,7 +30,7 @@ function toMixItem(text: string | undefined, alternatives: { text: string }[] | 
 // 블록을 구간 라벨(interlude) 단위로 묶고, 요약 보기에 쓸 믹스/퍼포먼스만 추린다
 export function groupSheetSections(blocks: Block[]): SheetSection[] {
   const groups: SheetSection[] = []
-  let current: SheetSection = { section: null, items: [], hasContent: false }
+  let current: SheetSection = { section: null, items: [] }
 
   const push = (item: SummaryItem | null) => {
     if (item) current.items.push(item)
@@ -40,7 +39,7 @@ export function groupSheetSections(blocks: Block[]): SheetSection[] {
   for (const block of blocks) {
     if (block.type === 'interlude') {
       groups.push(current)
-      current = { section: block, items: [], hasContent: false }
+      current = { section: block, items: [] }
       push(toMixItem(block.text, block.alternatives))
     } else if (block.type === 'mix') {
       push(toMixItem(block.text, block.alternatives))
@@ -58,8 +57,5 @@ export function groupSheetSections(blocks: Block[]): SheetSection[] {
   }
   groups.push(current)
 
-  for (const group of groups) {
-    group.hasContent = group.items.length > 0 || Boolean(group.section?.comment?.trim())
-  }
-  return groups.filter(group => group.section !== null || group.hasContent)
+  return groups.filter(group => group.section !== null || group.items.length > 0)
 }
