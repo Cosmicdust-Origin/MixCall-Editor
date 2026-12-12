@@ -94,7 +94,7 @@ export default async function SheetPage({ params, searchParams }: {
               <>
                 <LikeButton sheetId={id} />
                 <BookmarkButton sheetId={id} />
-                <ShareButton id={id} />
+                <ShareButton path={`/sheet/${id}`} />
               </>
             )}
             <Link href="/editor"

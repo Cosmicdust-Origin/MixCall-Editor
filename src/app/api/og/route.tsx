@@ -6,6 +6,7 @@ export async function GET(req: NextRequest) {
   const title = searchParams.get('title') || '콜표'
   const artist = searchParams.get('artist') || ''
   const author = searchParams.get('author') || ''
+  const subtitle = searchParams.get('subtitle') || (author ? `🔖 콜/믹스표 by ${author}` : '')
 
   return new ImageResponse(
     (
@@ -105,14 +106,14 @@ export async function GET(req: NextRequest) {
   {title}
 </div>
 
-          {author && (
+          {subtitle && (
             <div style={{
               fontSize: '30px',
               opacity: 0.85,
               display: 'flex',
               marginTop: '8px',
             }}>
-              🔖 콜/믹스표 by {author}
+              {subtitle}
             </div>
           )}
         </div>

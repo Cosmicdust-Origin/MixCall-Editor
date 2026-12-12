@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useSyncExternalStore } from 'react'
 import { supabase } from '@/lib/supabase'
+import { getTagPath } from '@/lib/tagLinks'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import type { User } from '@supabase/supabase-js'
@@ -96,7 +97,7 @@ export default function SheetCard({ sheet }: Props) {
             {sheet.tags?.map(t => (
               <button
                 key={t.tag.id}
-                onClick={e => { e.preventDefault(); e.stopPropagation(); router.push(`/?tag=${encodeURIComponent(t.tag.name)}`) }}
+                onClick={e => { e.preventDefault(); e.stopPropagation(); router.push(getTagPath(t.tag)) }}
                 className="text-xs px-1.5 py-0.5 rounded-full bg-gray-50 text-gray-400 border border-gray-100 hover:border-gray-300 hover:text-gray-600 transition-colors"
               >
                 #{t.tag.name}

@@ -6,10 +6,12 @@ interface Props {
   query?: string
   tags: string[]
   mode?: string
+  tagPath?: string // 태그 짧은 주소(/t/코드)에서 열었으면 그 주소를 유지한다
 }
 
-export default function Pagination({ page, totalPages, query, tags, mode }: Props) {
+export default function Pagination({ page, totalPages, query, tags, mode, tagPath }: Props) {
   const href = (p: number) => {
+    if (tagPath) return p > 1 ? `${tagPath}?page=${p}` : tagPath
     const params = new URLSearchParams()
     if (query) params.set('q', query)
     tags.forEach(t => params.append('tag', t))

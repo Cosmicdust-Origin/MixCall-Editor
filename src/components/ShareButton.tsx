@@ -2,11 +2,11 @@
 
 import { useState } from 'react'
 
-export default function ShareButton({ id }: { id: string }) {
+export default function ShareButton({ path }: { path: string }) {
   const [copied, setCopied] = useState(false)
 
   const handleShare = () => {
-    const url = `${window.location.origin}/sheet/${id}`
+    const url = `${window.location.origin}${path}`
     navigator.clipboard.writeText(url).then(() => {
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
