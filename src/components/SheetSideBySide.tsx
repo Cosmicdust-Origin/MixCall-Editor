@@ -45,6 +45,11 @@ export default function SheetSideBySide({ blocks, referenceVideos }: {
     <div className="grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-x-3 sm:gap-x-4">
       {blocks.map(block => {
         const note = getBlockNote(block).trim()
+        const hasInterludeMix =
+          block.type === 'interlude' && Boolean(block.text || (block.alternatives ?? []).length > 0)
+        // 오른쪽 칸에 내용이 있는 블록은 주석도 그 칸 안에 붙인다 (가사, 라벨만 있는 구간은 전체 폭)
+        const noteInRightCell = block.type === 'mix' || block.type === 'performance' || hasInterludeMix
+        const rightCellNote = note && noteInRightCell ? <BlockNote note={note} /> : null
         return (
           <Fragment key={block.id}>
             {block.type === 'interlude' && (
@@ -59,11 +64,12 @@ export default function SheetSideBySide({ blocks, referenceVideos }: {
                     videoId={getSectionVideoId(block, sheetVideoId)}
                   />
                 </div>
-                {(block.text || (block.alternatives ?? []).length > 0) && (
+                {hasInterludeMix && (
                   <>
                     <div className={STANDALONE_LEFT_CLASS} />
                     <div className={STANDALONE_MIX_CLASS}>
                       <MixText text={block.text} alternatives={block.alternatives} />
+                      {rightCellNote}
                     </div>
                   </>
                 )}
@@ -105,6 +111,7 @@ export default function SheetSideBySide({ blocks, referenceVideos }: {
                 <div className={STANDALONE_LEFT_CLASS} />
                 <div className={STANDALONE_MIX_CLASS}>
                   <MixText text={block.text} alternatives={block.alternatives} />
+                  {rightCellNote}
                 </div>
                 <div aria-hidden="true" className="col-span-2 h-2" />
               </>
@@ -118,10 +125,11 @@ export default function SheetSideBySide({ blocks, referenceVideos }: {
                       ? block.customLabel
                       : block.performanceType}
                   </span>
+                  {rightCellNote}
                 </div>
               </>
             )}
-            {note && (
+            {note && !noteInRightCell && (
               <div className="col-span-2 min-w-0 mb-1">
                 <BlockNote note={note} />
               </div>
