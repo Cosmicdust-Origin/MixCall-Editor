@@ -14,7 +14,7 @@ interface SheetCardData {
   songLang: string | null
   updatedAt: string | Date
   user?: { nickname: string | null } | null
-  _count?: { likes: number }
+  _count?: { likes: number; comments?: number }
   tags?: { tag: { id: string; name: string } }[]
 }
 
@@ -28,6 +28,8 @@ const getMountedSnapshot = () => true
 const getMountedServerSnapshot = () => false
 
 export default function SheetCard({ sheet }: Props) {
+  const likeCount = sheet._count?.likes ?? 0
+  const commentCount = sheet._count?.comments ?? 0
   const router = useRouter()
   const [bookmarked, setBookmarked] = useState(false)
   const [user, setUser] = useState<User | null>(null)
@@ -88,11 +90,14 @@ export default function SheetCard({ sheet }: Props) {
             </span>
           )}
         </div>
-        {/* 3행: 좋아요 + 태그 */}
-        {((sheet._count?.likes ?? 0) > 0 || (sheet.tags?.length ?? 0) > 0) && (
+        {/* 3행: 좋아요 + 댓글 수(답글 포함) + 태그 */}
+        {(likeCount > 0 || commentCount > 0 || (sheet.tags?.length ?? 0) > 0) && (
           <div className="flex flex-wrap items-center gap-1 mt-1">
-            {(sheet._count?.likes ?? 0) > 0 && (
-              <span className="text-xs text-red-400 mr-0.5">❤️ {sheet._count?.likes}</span>
+            {likeCount > 0 && (
+              <span className="text-xs text-red-400 mr-0.5" aria-label={`좋아요 ${likeCount}개`}>❤️ {likeCount}</span>
+            )}
+            {commentCount > 0 && (
+              <span className="text-xs text-gray-500 mr-0.5" aria-label={`댓글 ${commentCount}개`}>💬 {commentCount}</span>
             )}
             {sheet.tags?.map(t => (
               <button

@@ -28,6 +28,7 @@ export interface DevProductionSheet {
   }
   _count: {
     likes: number
+    comments?: number
   }
 }
 

@@ -64,7 +64,7 @@ async function getPublicSheets(query: string | undefined, tags: string[], mode: 
       take: PAGE_SIZE,
       include: {
         user: true,
-        _count: { select: { likes: true } },
+        _count: { select: { likes: true, comments: true } },
         tags: { include: { tag: true } },
       },
     })
