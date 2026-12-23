@@ -92,10 +92,11 @@ export default async function SheetListView({ q, tags, mode, pageParam, tagPath 
     <div className="min-h-screen bg-gray-50">
       <header className="bg-white border-b border-gray-200 shadow-sm px-4 py-4">
         <div className="max-w-2xl mx-auto flex items-center justify-between">
-          <div>
+          {/* 로고: 검색·태그·페이지를 모두 풀고 메인 첫 화면으로 */}
+          <Link href="/" className="block hover:opacity-80 transition-opacity">
             <h1 className="text-red-500 font-black text-xl">📣 믹스콜 에디터</h1>
             <p className="text-xs text-gray-400 mt-0.5 break-keep">아이돌 공연 콜/믹스 표 제작 도구</p>
-          </div>
+          </Link>
           <div className="flex items-center gap-2">
             <AuthButton />
             <Link href="/editor"
@@ -107,7 +108,7 @@ export default async function SheetListView({ q, tags, mode, pageParam, tagPath 
       </header>
 
       <main className="max-w-2xl mx-auto px-4 py-6">
-        <SearchBar defaultValue={q} defaultMode={defaultMode as 'all' | 'tag' | 'title'} defaultTags={tags} />
+        <SearchBar key={[q ?? '', mode ?? '', ...tags].join('\u0000')} defaultValue={q} defaultMode={defaultMode as 'all' | 'tag' | 'title'} defaultTags={tags} />
 
         <div className="mb-6">
           <div className="flex items-start justify-between gap-3 mb-3">
