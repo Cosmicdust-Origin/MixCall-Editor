@@ -64,10 +64,16 @@ async function getPublicSheets(query: string | undefined, tags: string[], mode: 
       orderBy: { updatedAt: 'desc' },
       skip: (effectivePage - 1) * PAGE_SIZE,
       take: PAGE_SIZE,
-      include: {
+      // 카드에 쓰는 값만 고른다. 가사(blocks)까지 읽으면 그대로 브라우저로 내려간다
+      select: {
+        id: true,
+        artistName: true,
+        songTitle: true,
+        songLang: true,
+        updatedAt: true,
         user: { select: { nickname: true } },
         _count: { select: { likes: true, comments: true } },
-        tags: { include: { tag: true } },
+        tags: { select: { tag: { select: { id: true, name: true } } } },
       },
     })
     return { sheets, total, page: effectivePage }
