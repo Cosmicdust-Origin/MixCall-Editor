@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { isTikTokShortUrl } from '@/lib/video';
 import type { ReferenceVideo } from '@/types';
 
 interface ReferenceVideoManagerProps {
@@ -12,10 +13,11 @@ function isValidUrl(str: string) {
   try { new URL(str); return true; } catch { return false; }
 }
 
-function getUrlType(url: string): 'youtube' | 'twitter' | 'other' {
+function getUrlType(url: string): 'youtube' | 'tiktok' | 'twitter' | 'other' {
   try {
     const host = new URL(url).hostname.replace('www.', '');
     if (host === 'youtube.com' || host === 'youtu.be') return 'youtube';
+    if (host === 'tiktok.com' || host.endsWith('.tiktok.com')) return 'tiktok';
     if (host === 'twitter.com' || host === 'x.com') return 'twitter';
   } catch { /* noop */ }
   return 'other';
@@ -23,10 +25,11 @@ function getUrlType(url: string): 'youtube' | 'twitter' | 'other' {
 
 const TYPE_STYLE = {
   youtube: 'bg-red-950/50 text-red-400 border-red-900/50',
+  tiktok:  'bg-gray-900 text-white border-gray-900',
   twitter: 'bg-sky-950/50 text-sky-400 border-sky-900/50',
   other:   'bg-gray-800/60 text-gray-400 border-gray-700',
 };
-const TYPE_LABEL = { youtube: '▶ YT', twitter: '✕ X', other: '🔗' };
+const TYPE_LABEL = { youtube: '▶ YT', tiktok: '♪ TikTok', twitter: '✕ X', other: '🔗' };
 
 export default function ReferenceVideoManager({ videos, onChange }: ReferenceVideoManagerProps) {
   const [open, setOpen] = useState(videos.length > 0);
@@ -106,10 +109,15 @@ export default function ReferenceVideoManager({ videos, onChange }: ReferenceVid
           value={draftUrl}
           onChange={e => setDraftUrl(e.target.value)}
           onKeyDown={e => e.key === 'Enter' && addVideo()}
-          placeholder="YouTube 또는 X 링크"
-          className="w-full text-xs bg-transparent border-b border-gray-700 focus:border-gray-400 
+          placeholder="YouTube, TikTok 또는 X 링크"
+          className="w-full text-xs bg-transparent border-b border-gray-700 focus:border-gray-400
                      outline-none py-0.5 text-gray-300 placeholder:text-gray-600 transition-colors"
         />
+        {isTikTokShortUrl(draftUrl.trim()) && (
+          <p className="text-xs text-amber-700">
+            짧은 공유 주소는 바로 재생할 수 없어요. PC나 브라우저에서 영상을 연 뒤 주소창의 긴 주소(tiktok.com/@…/video/…)를 넣어주세요.
+          </p>
+        )}
         <div className="flex gap-2 items-center">
           <input
             type="text"

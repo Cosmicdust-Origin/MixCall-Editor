@@ -7,7 +7,7 @@ import { getBlockNote } from '@/lib/blockNote'
 import { isBlankLyricLine, trimBlankLyricLines } from '@/lib/lyricLines'
 import { SECTION_BADGE_CLASS, getSectionCategory } from '@/lib/sectionLabels'
 import { getSectionTime } from '@/lib/sectionTime'
-import { getSectionVideoId, parseYouTubeUrl } from '@/lib/youtube'
+import { getSectionVideoKey, getSheetSectionVideo } from '@/lib/video'
 
 const MIX_CLASS = 'side-mix text-red-600 font-bold text-[11px] sm:text-xs leading-snug whitespace-pre-wrap break-words'
 
@@ -38,7 +38,7 @@ export default function SheetSideBySide({ blocks, referenceVideos }: {
   blocks: Block[]
   referenceVideos?: ReferenceVideo[]
 }) {
-  const sheetVideoId = referenceVideos?.map(v => parseYouTubeUrl(v.url)?.id).find(Boolean) ?? null
+  const sheetVideoKey = getSheetSectionVideo(referenceVideos)?.key ?? null
 
   return (
     <SideFontSize>
@@ -61,7 +61,7 @@ export default function SheetSideBySide({ blocks, referenceVideos }: {
                     comment={block.comment}
                     badgeClass={SECTION_BADGE_CLASS[getSectionCategory(block.label)]}
                     time={getSectionTime(block)}
-                    videoId={getSectionVideoId(block, sheetVideoId)}
+                    videoKey={getSectionVideoKey(block, sheetVideoKey)}
                   />
                 </div>
                 {hasInterludeMix && (

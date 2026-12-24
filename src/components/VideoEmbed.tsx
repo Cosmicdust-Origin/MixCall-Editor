@@ -1,7 +1,8 @@
 'use client';
 
 import { useMemo } from 'react';
-import { parseYouTubeUrl } from '@/lib/youtube';
+import EmbedIframe from '@/components/EmbedIframe';
+import { getVideoKey, parsePlayableVideo, type PlayableVideo } from '@/lib/video';
 
 interface VideoEmbedProps {
   url: string;
@@ -9,10 +10,10 @@ interface VideoEmbedProps {
   compact?: boolean;
 }
 
-function parseUrl(url: string): { type: 'youtube' | 'twitter' | 'other'; id?: string; start?: number } {
+function parseUrl(url: string): { type: 'youtube' | 'tiktok' | 'twitter' | 'other'; video?: PlayableVideo } {
   try {
-    const youtube = parseYouTubeUrl(url);
-    if (youtube) return { type: 'youtube', id: youtube.id, start: youtube.start };
+    const video = parsePlayableVideo(url);
+    if (video) return { type: video.provider, video };
 
     const host = new URL(url).hostname.replace('www.', '');
 
@@ -26,18 +27,13 @@ function parseUrl(url: string): { type: 'youtube' | 'twitter' | 'other'; id?: st
   }
 }
 
-// enablejsapi=1: 다른 영상이 재생될 때 postMessage로 일시정지할 수 있게 한다
-function embedSrc(id: string, start?: number) {
-  const params = new URLSearchParams();
-  if (start) params.set('start', String(start));
-  params.set('enablejsapi', '1');
-  return `https://www.youtube.com/embed/${id}?${params.toString()}`;
-}
-
 export default function VideoEmbed({ url, label, compact = false }: VideoEmbedProps) {
   const parsed = useMemo(() => parseUrl(url), [url]);
 
-  if (parsed.type === 'youtube' && parsed.id) {
+  const video = parsed.video;
+
+  // TikTok의 compact 표시는 아래의 일반 링크를 쓴다
+  if (video && (video.provider === 'youtube' || !compact)) {
     return (
       <div className={compact ? 'mt-2' : 'mt-3'}>
         {label && (
@@ -60,12 +56,13 @@ export default function VideoEmbed({ url, label, compact = false }: VideoEmbedPr
           </a>
         ) : (
           <div className="relative w-full" style={{ paddingTop: '56.25%' }}>
-            <iframe
+            <EmbedIframe
+              key={`${getVideoKey(video)}-${video.start}`}
+              video={video}
+              start={video.start || undefined}
+              title={label ?? (video.provider === 'tiktok' ? 'TikTok 참고영상' : 'YouTube 참고영상')}
+              lazy={video.provider === 'tiktok'}
               className="absolute inset-0 w-full h-full rounded-lg"
-              src={embedSrc(parsed.id, parsed.start)}
-              title={label ?? 'YouTube 참고영상'}
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
             />
           </div>
         )}

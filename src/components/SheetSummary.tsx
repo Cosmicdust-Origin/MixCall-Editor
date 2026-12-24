@@ -3,7 +3,7 @@ import SectionLabel from '@/components/SectionLabel'
 import { SECTION_BADGE_CLASS, getSectionCategory } from '@/lib/sectionLabels'
 import { getSectionTime } from '@/lib/sectionTime'
 import { groupSheetSections } from '@/lib/sheetSections'
-import { getSectionVideoId, parseYouTubeUrl } from '@/lib/youtube'
+import { getSectionVideoKey, getSheetSectionVideo } from '@/lib/video'
 
 const MIX_CLASS = 'text-red-600 font-bold text-xs sm:text-sm leading-relaxed whitespace-pre-wrap'
 
@@ -13,7 +13,7 @@ export default function SheetSummary({ blocks, referenceVideos, view }: {
   referenceVideos?: ReferenceVideo[]
   view: 'mix' | 'sections'
 }) {
-  const sheetVideoId = referenceVideos?.map(v => parseYouTubeUrl(v.url)?.id).find(Boolean) ?? null
+  const sheetVideoKey = getSheetSectionVideo(referenceVideos)?.key ?? null
   // 믹스가 없는 구간(1절, 사비 등)도 라벨은 남겨 곡 흐름이 끊기지 않게 한다
   const groups = groupSheetSections(blocks).filter(g => view === 'mix' || g.section)
 
@@ -38,7 +38,7 @@ export default function SheetSummary({ blocks, referenceVideos, view }: {
                 comment={section.comment}
                 badgeClass={SECTION_BADGE_CLASS[getSectionCategory(section.label)]}
                 time={getSectionTime(section)}
-                videoId={getSectionVideoId(section, sheetVideoId)}
+                videoKey={getSectionVideoKey(section, sheetVideoKey)}
               />
             )}
             {view === 'mix' && group.items.map((item, i) => {

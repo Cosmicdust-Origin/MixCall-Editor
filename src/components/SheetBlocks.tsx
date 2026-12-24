@@ -9,7 +9,7 @@ import { isBlankLyricLine, trimBlankLyricLines } from '@/lib/lyricLines'
 import { SECTION_BADGE_CLASS, getSectionCategory } from '@/lib/sectionLabels'
 import { getSectionTime } from '@/lib/sectionTime'
 import { SheetView } from '@/lib/sheetSections'
-import { getSectionVideoId, parseYouTubeUrl } from '@/lib/youtube'
+import { getSectionVideoKey, getSheetSectionVideo } from '@/lib/video'
 
 const isLabelOnlyInterlude = (block: Block): block is InterludeBlock =>
   block.type === 'interlude' && !block.text?.trim() && !(block.alternatives ?? []).length
@@ -23,8 +23,8 @@ export default function SheetBlocks({ blocks, referenceVideos, view = 'full' }: 
   if (view === 'side') return <SheetSideBySide blocks={blocks} referenceVideos={referenceVideos} />
   if (view !== 'full') return <SheetSummary blocks={blocks} referenceVideos={referenceVideos} view={view} />
 
-  // 구간 라벨 탭 시 재생할 콜표 대표 영상 (첫 번째 유튜브 링크)
-  const sheetVideoId = referenceVideos?.map(v => parseYouTubeUrl(v.url)?.id).find(Boolean) ?? null
+  // 구간 라벨 탭 시 재생할 콜표 대표 영상
+  const sheetVideoKey = getSheetSectionVideo(referenceVideos)?.key ?? null
 
   return (
     <>
@@ -87,7 +87,7 @@ export default function SheetBlocks({ blocks, referenceVideos, view = 'full' }: 
                 comment={block.comment}
                 badgeClass={SECTION_BADGE_CLASS[getSectionCategory(block.label)]}
                 time={getSectionTime(block)}
-                videoId={getSectionVideoId(block, sheetVideoId)}
+                videoKey={getSectionVideoKey(block, sheetVideoKey)}
               />
               {block.text && (
                 <p className="text-red-600 font-bold text-xs sm:text-sm leading-relaxed whitespace-pre-wrap mt-1">

@@ -1,12 +1,12 @@
 // 콜표 대표 영상이 바뀌었을 때 구간 시각을 일괄 이동하는 헬퍼
 import { Block } from '@/types'
 import { getSectionTime } from './sectionTime'
-import { parseYouTubeUrl } from './youtube'
+import { parsePlayableVideo } from './video'
 
-// 대표 영상을 따라가는 구간: 간주 블록 중 자체 YouTube 링크가 없고 시각이 있는 것
+// 대표 영상을 따라가는 구간: 간주 블록 중 자체 영상 링크가 없고 시각이 있는 것
 function isShiftable(block: Block): boolean {
   if (block.type !== 'interlude') return false
-  if (block.referenceUrl && parseYouTubeUrl(block.referenceUrl)) return false
+  if (block.referenceUrl && parsePlayableVideo(block.referenceUrl)) return false
   return getSectionTime(block) !== null
 }
 

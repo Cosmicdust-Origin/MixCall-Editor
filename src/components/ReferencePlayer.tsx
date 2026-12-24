@@ -1,9 +1,10 @@
 'use client'
 
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import EmbedIframe from '@/components/EmbedIframe'
 import VideoEmbed from '@/components/VideoEmbed'
 import { PLAYER_SEEK_EVENT, registerPlayer } from '@/lib/playerBus'
-import { getSheetSectionVideo, parseYouTubeUrl, pauseOtherYouTubeEmbeds } from '@/lib/youtube'
+import { getSheetSectionVideo, getVideoKey, parsePlayableVideo, pauseOtherEmbeds, seekEmbed } from '@/lib/video'
 import type { ReferenceVideo } from '@/types'
 
 const PINNED_KEY = 'mix-call-editor:player-pinned'
@@ -38,10 +39,6 @@ interface PlayerState {
   nonce: number
 }
 
-function postCommand(iframe: HTMLIFrameElement | null, func: string, args: unknown[]) {
-  iframe?.contentWindow?.postMessage(JSON.stringify({ event: 'command', func, args }), 'https://www.youtube.com')
-}
-
 // 곡 전체 참고영상: 탭으로 고르는 단일 플레이어. 스크롤해도 상단에 고정할 수 있다
 export default function ReferencePlayer({ videos }: { videos: ReferenceVideo[] }) {
   const [state, setState] = useState<PlayerState>({ activeIndex: 0, pendingStart: null, autoplay: false, nonce: 0 })
@@ -52,29 +49,30 @@ export default function ReferencePlayer({ videos }: { videos: ReferenceVideo[] }
   const loadedRef = useRef(false)
 
   const { activeIndex } = state
-  const sectionVideoId = getSheetSectionVideo(videos)?.id ?? null
+  const sectionVideoKey = getSheetSectionVideo(videos)?.key ?? null
 
   // 구간 ▶ 버튼이 이 플레이어를 쓸 수 있도록 등록.
   // 고정을 끄면 플레이어가 화면 밖에 있으므로 등록을 풀어 구간 ▶가 그 자리에 펼쳐지게 한다
-  useEffect(() => registerPlayer(pinned ? sectionVideoId : null), [sectionVideoId, pinned])
+  useEffect(() => registerPlayer(pinned ? sectionVideoKey : null), [sectionVideoKey, pinned])
 
   // 구간 ▶ 요청: 같은 영상이 이미 로드돼 있으면 postMessage, 아니면 시작 시각을 달아 다시 마운트
   useEffect(() => {
     const onSeek = (event: Event) => {
-      const { videoId, time } = (event as CustomEvent<{ videoId: string; time: number }>).detail
-      const targetIndex = videos.findIndex(v => parseYouTubeUrl(v.url)?.id === videoId)
-      if (targetIndex < 0) return
+      const { videoKey, time } = (event as CustomEvent<{ videoKey: string; time: number }>).detail
+      const parsedVideos = videos.map(v => parsePlayableVideo(v.url))
+      const targetIndex = parsedVideos.findIndex(p => p !== null && getVideoKey(p) === videoKey)
+      const target = parsedVideos[targetIndex]
+      if (!target) return
 
       const iframe = iframeRef.current
       if (targetIndex !== activeIndex || !loadedRef.current || !iframe) {
         loadedRef.current = false
-        pauseOtherYouTubeEmbeds(null)
+        pauseOtherEmbeds(null)
         setState(prev => ({ activeIndex: targetIndex, pendingStart: time, autoplay: true, nonce: prev.nonce + 1 }))
         return
       }
-      pauseOtherYouTubeEmbeds(iframe)
-      postCommand(iframe, 'seekTo', [time, true])
-      postCommand(iframe, 'playVideo', [])
+      pauseOtherEmbeds(iframe)
+      seekEmbed(iframe, target.provider, time)
     }
     window.addEventListener(PLAYER_SEEK_EVENT, onSeek)
     return () => window.removeEventListener(PLAYER_SEEK_EVENT, onSeek)
@@ -113,19 +111,8 @@ export default function ReferencePlayer({ videos }: { videos: ReferenceVideo[] }
 
   const safeIndex = Math.min(activeIndex, videos.length - 1)
   const video = videos[safeIndex]
-  const parsed = parseYouTubeUrl(video.url)
+  const parsed = parsePlayableVideo(video.url)
   const label = video.label?.trim() || `영상 ${safeIndex + 1}`
-
-  let src = ''
-  if (parsed) {
-    const params = new URLSearchParams()
-    const start = state.pendingStart ?? parsed.start
-    if (start !== undefined) params.set('start', String(start))
-    params.set('enablejsapi', '1')
-    params.set('playsinline', '1')
-    if (state.autoplay) params.set('autoplay', '1')
-    src = `https://www.youtube.com/embed/${parsed.id}?${params.toString()}`
-  }
 
   return (
     <>
@@ -168,15 +155,15 @@ export default function ReferencePlayer({ videos }: { videos: ReferenceVideo[] }
           // PC에서는 고정 여부와 상관없이 450px (모바일은 YouTube 최소 크기 때문에 전체 폭)
           <div className="sm:max-w-[450px] sm:mx-auto">
             <div className="relative w-full" style={{ paddingTop: '56.25%' }}>
-              <iframe
+              <EmbedIframe
                 key={`${safeIndex}-${state.nonce}`}
                 ref={iframeRef}
-                src={src}
-                onLoad={() => {
+                video={parsed}
+                start={state.pendingStart ?? parsed.start}
+                autoplay={state.autoplay}
+                onReady={() => {
                   loadedRef.current = true
                 }}
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
                 title={label}
                 className="absolute inset-0 w-full h-full rounded-lg"
               />

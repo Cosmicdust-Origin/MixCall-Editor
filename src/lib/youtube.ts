@@ -1,4 +1,4 @@
-// YouTube URL 파싱과 임베드 제어 헬퍼
+// YouTube URL 파싱 헬퍼
 
 function parseYouTubeStartSeconds(u: URL): number | undefined {
   const rawTime = u.searchParams.get('t') ?? u.searchParams.get('start') ?? u.hash.match(/(?:^#|[&#])t=([^&]+)/)?.[1]
@@ -38,29 +38,4 @@ export function parseYouTubeUrl(url: string): { id: string; start?: number } | n
   } catch {
     return null
   }
-}
-
-// 페이지의 다른 YouTube 임베드를 일시정지 (enablejsapi=1 인 iframe에만 먹힌다)
-export function pauseOtherYouTubeEmbeds(except?: HTMLIFrameElement | null) {
-  document.querySelectorAll<HTMLIFrameElement>('iframe[src*="youtube.com/embed/"]').forEach(iframe => {
-    if (iframe === except) return
-    iframe.contentWindow?.postMessage(
-      JSON.stringify({ event: 'command', func: 'pauseVideo', args: [] }),
-      'https://www.youtube.com',
-    )
-  })
-}
-
-// 콜표 대표 영상: 참고영상 중 첫 YouTube 링크 (start는 링크의 시작 시각, 없으면 0)
-export function getSheetSectionVideo(videos: { url: string }[] | undefined): { id: string; start: number } | null {
-  for (const video of videos ?? []) {
-    const parsed = parseYouTubeUrl(video.url)
-    if (parsed) return { id: parsed.id, start: parsed.start ?? 0 }
-  }
-  return null
-}
-
-// 구간 블록의 재생 영상: 블록 자신의 유튜브 링크 → 콜표 대표 영상 순
-export function getSectionVideoId(block: { referenceUrl?: string }, sheetVideoId: string | null): string | null {
-  return (block.referenceUrl ? parseYouTubeUrl(block.referenceUrl)?.id : null) ?? sheetVideoId
 }

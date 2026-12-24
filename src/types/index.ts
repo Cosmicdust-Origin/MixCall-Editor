@@ -3,7 +3,7 @@ export type Language = 'jp' | 'ko';
 // ─── 블록 공통 ───────────────────────────────────────────────
 export interface BaseBlock {
   id: string;
-  referenceUrl?: string; // 블록별 참고영상 링크 (YouTube or X)
+  referenceUrl?: string; // 블록별 참고영상 링크 (YouTube, TikTok or X)
   note?: string;         // 블록에 종속된 짧은 설명
 }
 

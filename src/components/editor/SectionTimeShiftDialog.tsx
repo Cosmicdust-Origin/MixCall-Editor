@@ -41,12 +41,12 @@ export default function SectionTimeShiftDialog({ mode, suggested, count, fromLab
         {invalid && <p className="text-xs text-red-500 mt-1">형식: +m:ss 또는 -m:ss</p>}
         <div className="flex flex-col gap-1 mt-3">
           {mode === 'replaced' && suggested === null && (
-            <p className="text-xs text-gray-400">참고영상 링크에 노래 시작 시각(예: ?t=125)을 넣어두면 자동으로 계산돼요.</p>
+            <p className="text-xs text-gray-400">YouTube 링크에 노래 시작 시각(예: ?t=125)을 넣어두면 자동으로 계산돼요.</p>
           )}
           {fromLabel > 0 && (
             <p className="text-xs text-gray-400">라벨 글자에 적힌 시각(예: &quot;간주2 (2:48~)&quot;)은 바뀌지 않아요. 옮긴 시각은 시간 칸에 저장됩니다.</p>
           )}
-          <p className="text-xs text-gray-400">블록에 따로 YouTube 링크가 있는 구간은 옮기지 않아요.</p>
+          <p className="text-xs text-gray-400">블록에 따로 YouTube·TikTok 링크가 있는 구간은 옮기지 않아요.</p>
         </div>
         <div className="flex gap-2 justify-end mt-5">
           <button

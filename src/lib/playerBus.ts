@@ -2,7 +2,7 @@
 
 export const PLAYER_SEEK_EVENT = 'mixcall:player-seek'
 
-let playerVideoId: string | null = null
+let playerVideoKey: string | null = null
 const listeners = new Set<() => void>()
 
 function notify() {
@@ -16,21 +16,21 @@ export function subscribePlayer(cb: () => void): () => void {
   }
 }
 
-export function getPlayerVideoId(): string | null {
-  return playerVideoId
+export function getPlayerVideoKey(): string | null {
+  return playerVideoKey
 }
 
-// 플레이어가 구간 영상으로 쓰는 YouTube id 등록 (null = 없음). 해제 함수를 돌려준다
-export function registerPlayer(videoId: string | null): () => void {
-  playerVideoId = videoId
+// 플레이어가 구간 영상으로 쓰는 영상 키 등록 (null = 없음). 해제 함수를 돌려준다
+export function registerPlayer(videoKey: string | null): () => void {
+  playerVideoKey = videoKey
   notify()
   return () => {
-    playerVideoId = null
+    playerVideoKey = null
     notify()
   }
 }
 
-export function requestSeek(videoId: string, time: number): void {
+export function requestSeek(videoKey: string, time: number): void {
   if (typeof window === 'undefined') return
-  window.dispatchEvent(new CustomEvent(PLAYER_SEEK_EVENT, { detail: { videoId, time } }))
+  window.dispatchEvent(new CustomEvent(PLAYER_SEEK_EVENT, { detail: { videoKey, time } }))
 }

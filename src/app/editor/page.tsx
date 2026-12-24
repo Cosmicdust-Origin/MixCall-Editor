@@ -13,7 +13,7 @@ import SheetBlocks from '@/components/SheetBlocks'
 import { SheetView } from '@/lib/sheetSections'
 import { getBlockNote } from '@/lib/blockNote'
 import { EDITOR_MODE_KEY, EditorMode, documentUsesAdvanced } from '@/lib/editorMode'
-import { getSheetSectionVideo } from '@/lib/youtube'
+import { getSheetSectionVideo } from '@/lib/video'
 import { countShiftableSections, shiftSectionTimes } from '@/lib/sectionTimeShift'
 import { PasteMode, trimBlankLyricLines } from '@/lib/lyricLines'
 import { ChangeKind, useEditorHistory } from '@/lib/useEditorHistory'
@@ -111,7 +111,7 @@ export default function EditorPage() {
   const editScrollYRef = useRef(0)
   const prevModeRef = useRef<'edit' | 'preview'>('edit')
   // 마지막으로 알려진 대표 영상 (삭제 후 추가로 교체할 때 비교용)
-  const lastSectionVideoRef = useRef<{ id: string; start: number } | null>(null)
+  const lastSectionVideoRef = useRef<ReturnType<typeof getSheetSectionVideo>>(null)
 
   const history = useEditorHistory<EditorDocument>()
 
@@ -183,10 +183,12 @@ export default function EditorPage() {
     // 대표 영상이 다른 영상으로 바뀌면 구간 시각 이동을 제안한다
     const prevVideo = lastSectionVideoRef.current
     const nextVideo = getSheetSectionVideo(next)
-    if (prevVideo && nextVideo && (prevVideo.id !== nextVideo.id || prevVideo.start !== nextVideo.start)
+    if (prevVideo && nextVideo && (prevVideo.key !== nextVideo.key || prevVideo.start !== nextVideo.start)
       && countShiftableSections(blocks).count > 0) {
       const bothZero = prevVideo.start === 0 && nextVideo.start === 0
-      setTimeShift({ mode: 'replaced', suggested: bothZero ? null : nextVideo.start - prevVideo.start })
+      // TikTok 링크에는 시작 시각이 없어 차이를 계산할 수 없다
+      const noStart = prevVideo.provider === 'tiktok' || nextVideo.provider === 'tiktok'
+      setTimeShift({ mode: 'replaced', suggested: bothZero || noStart ? null : nextVideo.start - prevVideo.start })
     }
   }
 
