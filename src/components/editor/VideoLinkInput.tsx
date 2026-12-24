@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { isTikTokShortUrl } from '@/lib/video';
+import { useShortVideoUrl } from '@/lib/useShortVideoUrl';
+import ShortUrlHint from './ShortUrlHint';
 
 interface VideoLinkInputProps {
   value?: string;
@@ -33,6 +34,10 @@ export default function VideoLinkInput({ value = '', onChange, placeholder }: Vi
 
   const urlType = getUrlType(draft);
   const isValid = !!urlType;
+  const shortUrlStatus = useShortVideoUrl(draft, url => {
+    setDraft(url);
+    onChange(url);
+  });
 
   function handleBlur() {
     if (draft && isValid) {
@@ -104,11 +109,7 @@ export default function VideoLinkInput({ value = '', onChange, placeholder }: Vi
           ✕
         </button>
       </div>
-      {isTikTokShortUrl(draft) && (
-        <p className="text-xs text-amber-700 mt-1">
-          짧은 공유 주소는 바로 재생할 수 없어요. PC나 브라우저에서 영상을 연 뒤 주소창의 긴 주소(tiktok.com/@…/video/…)를 넣어주세요.
-        </p>
-      )}
+      <ShortUrlHint status={shortUrlStatus} />
     </div>
   );
 }

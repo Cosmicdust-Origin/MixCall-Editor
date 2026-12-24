@@ -1,8 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { isTikTokShortUrl } from '@/lib/video';
+import { useShortVideoUrl } from '@/lib/useShortVideoUrl';
 import type { ReferenceVideo } from '@/types';
+import ShortUrlHint from './ShortUrlHint';
 
 interface ReferenceVideoManagerProps {
   videos: ReferenceVideo[];
@@ -35,10 +36,11 @@ export default function ReferenceVideoManager({ videos, onChange }: ReferenceVid
   const [open, setOpen] = useState(videos.length > 0);
   const [draftUrl, setDraftUrl] = useState('');
   const [draftLabel, setDraftLabel] = useState('');
+  const shortUrlStatus = useShortVideoUrl(draftUrl, setDraftUrl);
 
   function addVideo() {
     const url = draftUrl.trim();
-    if (!url || !isValidUrl(url)) return;
+    if (!url || !isValidUrl(url) || shortUrlStatus === 'resolving') return;
     onChange([...videos, { url, label: draftLabel.trim() || undefined }]);
     setDraftUrl('');
     setDraftLabel('');
@@ -86,7 +88,7 @@ export default function ReferenceVideoManager({ videos, onChange }: ReferenceVid
               {TYPE_LABEL[t]}
             </span>
             <span className="text-xs text-gray-400 truncate flex-1 min-w-0">
-              {v.label ? <><span className="text-gray-300">{v.label}</span> · </> : null}
+              {v.label ? <><span className="text-gray-300">{v.label}</span>: </> : null}
               {v.url}
             </span>
             <button
@@ -113,25 +115,21 @@ export default function ReferenceVideoManager({ videos, onChange }: ReferenceVid
           className="w-full text-xs bg-transparent border-b border-gray-700 focus:border-gray-400
                      outline-none py-0.5 text-gray-300 placeholder:text-gray-600 transition-colors"
         />
-        {isTikTokShortUrl(draftUrl.trim()) && (
-          <p className="text-xs text-amber-700">
-            짧은 공유 주소는 바로 재생할 수 없어요. PC나 브라우저에서 영상을 연 뒤 주소창의 긴 주소(tiktok.com/@…/video/…)를 넣어주세요.
-          </p>
-        )}
+        <ShortUrlHint status={shortUrlStatus} />
         <div className="flex gap-2 items-center">
           <input
             type="text"
             value={draftLabel}
             onChange={e => setDraftLabel(e.target.value)}
             onKeyDown={e => e.key === 'Enter' && addVideo()}
-            placeholder="메모 (선택 · 예: 공식 MV, 1절 믹스영상)"
+            placeholder="메모 (선택, 예: 공식 MV, 1절 믹스영상)"
             className="flex-1 text-xs bg-transparent border-b border-gray-700 focus:border-gray-400 
                        outline-none py-0.5 text-gray-500 placeholder:text-gray-600 transition-colors"
           />
           <button
             type="button"
             onClick={addVideo}
-            disabled={!draftUrl || !isValidUrl(draftUrl)}
+            disabled={!draftUrl || !isValidUrl(draftUrl) || shortUrlStatus === 'resolving'}
             className="text-xs px-2 py-1 rounded bg-gray-700 hover:bg-gray-600 
                        disabled:opacity-30 disabled:cursor-not-allowed text-gray-200 
                        transition-colors shrink-0"

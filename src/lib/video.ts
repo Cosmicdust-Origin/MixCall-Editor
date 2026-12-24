@@ -16,10 +16,10 @@ const TIKTOK_HOSTS = ['tiktok.com', 'www.tiktok.com', 'm.tiktok.com']
 const TIKTOK_SHORT_HOSTS = ['vm.tiktok.com', 'vt.tiktok.com']
 // 사진 게시물(/photo/)은 재생할 영상이 없어 제외
 const TIKTOK_PATHS = [
-  /^\/@[^/]+\/video\/(\d+)\/?$/,
-  /^\/player\/v1\/(\d+)\/?$/,
-  /^\/embed\/(?:v2\/)?(\d+)\/?$/,
-  /^\/v\/(\d+)\.html$/,
+  /^\/@[^/]*\/video\/([1-9]\d*)\/?$/,
+  /^\/player\/v1\/([1-9]\d*)\/?$/,
+  /^\/embed\/(?:v2\/)?([1-9]\d*)\/?$/,
+  /^\/v\/([1-9]\d*)\.html$/,
 ]
 
 export function parseTikTokUrl(url: string): { id: string } | null {
@@ -36,12 +36,35 @@ export function parseTikTokUrl(url: string): { id: string } | null {
   }
 }
 
-// 짧은 공유 주소는 영상 id가 없어 바로 재생할 수 없다
-export function isTikTokShortUrl(url: string): boolean {
+// 짧은 공유 주소(영상 id가 없는 주소)면 호스트와 경로만 남긴 https 주소를, 아니면 null을 돌려준다
+export function getTikTokShortUrl(url: string): string | null {
   try {
     const u = new URL(url)
-    if (TIKTOK_SHORT_HOSTS.includes(u.hostname)) return true
-    return (u.hostname === 'tiktok.com' || u.hostname === 'www.tiktok.com') && u.pathname.startsWith('/t/')
+    const isShort = TIKTOK_SHORT_HOSTS.includes(u.hostname)
+      ? /^\/[A-Za-z0-9]+\/?$/.test(u.pathname)
+      : ['tiktok.com', 'www.tiktok.com'].includes(u.hostname) && /^\/t\/[A-Za-z0-9]+\/?$/.test(u.pathname)
+    return isShort ? `https://${u.hostname}${u.pathname}` : null
+  } catch {
+    return null
+  }
+}
+
+export function isTikTokShortUrl(url: string): boolean {
+  return getTikTokShortUrl(url) !== null
+}
+
+// 추적 파라미터를 뗀 표준 영상 주소. 영상 주소가 아니면 null
+export function toTikTokVideoUrl(url: string): string | null {
+  const id = parseTikTokUrl(url)?.id
+  if (!id) return null
+  const user = new URL(url).pathname.match(/^\/(@[^/]*)\//)?.[1] ?? '@'
+  return `${TIKTOK_ORIGIN}/${user}/video/${id}`
+}
+
+export function isTikTokPhotoUrl(url: string): boolean {
+  try {
+    const u = new URL(url)
+    return TIKTOK_HOSTS.includes(u.hostname) && /^\/@[^/]*\/photo\/\d+/.test(u.pathname)
   } catch {
     return false
   }
