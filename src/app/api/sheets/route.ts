@@ -9,7 +9,8 @@ export async function GET(req: NextRequest) {
   const sheets = await prisma.callSheet.findMany({
     where: { userId },
     orderBy: { updatedAt: 'desc' },
-    include: { tags: { include: { tag: true } } },
+    // 마이페이지 목록에 쓰는 값만 고른다. 가사는 에디터가 /api/sheets/[id]로 따로 받는다
+    select: { id: true, isPublic: true, artistName: true, songTitle: true, updatedAt: true },
   })
   return NextResponse.json(sheets)
 }

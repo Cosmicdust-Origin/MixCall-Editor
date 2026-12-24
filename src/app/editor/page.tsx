@@ -283,13 +283,11 @@ export default function EditorPage() {
         let usesAdvanced = false
         if (session) {
           try {
-            const response = await fetch('/api/sheets', {
+            const response = await fetch('/api/sheets/uses-advanced', {
               headers: { Authorization: `Bearer ${session.access_token}` },
             })
-            const sheets = await response.json()
-            if (response.ok && Array.isArray(sheets)) {
-              usesAdvanced = sheets.some(sheet => Array.isArray(sheet?.blocks) && documentUsesAdvanced({ blocks: sheet.blocks }))
-            }
+            const data = await response.json()
+            usesAdvanced = response.ok && data.usesAdvanced === true
           } catch {
             // 실패하면 기본 모드
           }

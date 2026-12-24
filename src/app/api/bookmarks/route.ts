@@ -18,9 +18,18 @@ export async function GET(req: NextRequest) {
 
   const bookmarks = await prisma.bookmark.findMany({
     where: { userId },
-    include: {
+    // 마이페이지 목록에 쓰는 값만 고른다
+    select: {
+      id: true,
+      sheetId: true,
       sheet: {
-        include: { user: { select: { nickname: true } }, _count: { select: { likes: true } } },
+        select: {
+          artistName: true,
+          songTitle: true,
+          updatedAt: true,
+          user: { select: { nickname: true } },
+          _count: { select: { likes: true } },
+        },
       },
     },
     orderBy: { createdAt: 'desc' },
