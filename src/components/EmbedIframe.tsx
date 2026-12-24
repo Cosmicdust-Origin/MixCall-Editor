@@ -5,6 +5,8 @@ import { buildEmbedSrc, postTikTokCommand, type PlayableVideo } from '@/lib/vide
 
 // 소리를 켠 직후 이 시간 안에 멈추면 브라우저가 소리를 막은 것으로 본다
 const SOUND_BLOCK_WINDOW_MS = 1500
+// 재생 시작 후 이 시간까지만 자동재생의 음소거를 푼다 (그 뒤의 음소거는 사용자가 누른 것)
+const AUTO_UNMUTE_WINDOW_MS = 3000
 
 interface Props {
   video: PlayableVideo
@@ -34,7 +36,9 @@ export default function EmbedIframe({ video, start, autoplay, title, className, 
   useEffect(() => {
     if (provider !== 'tiktok') return
     let ready = false
+    let playingAt: number | null = null
     let unmutedAt: number | null = null
+    let soundOn = false
     let fellBack = false
 
     const onMessage = (event: MessageEvent) => {
@@ -52,12 +56,19 @@ export default function EmbedIframe({ video, start, autoplay, title, className, 
         }
       }
 
-      if (!autoplay || data.type !== 'onStateChange') return
-      // 자동재생은 음소거로 시작하고, 재생이 시작되기 전의 unMute는 무시된다
-      if (data.value === 1 && unmutedAt === null) {
-        unmutedAt = Date.now()
+      if (!autoplay || fellBack) return
+      const now = Date.now()
+      const started = data.type === 'onStateChange' && data.value === 1 && playingAt === null
+      if (started) playingAt = now
+      if (data.type === 'onMute' && data.value === false) soundOn = true
+
+      // 자동재생은 음소거로 시작하고, 재생 전의 unMute는 무시된다. 음소거 알림이 재생 시작보다
+      // 늦게 오면 앞서 보낸 unMute가 덮이므로, 둘 중 어느 쪽이 나중에 와도 다시 켠다
+      const muted = data.type === 'onMute' && data.value === true
+      if ((started || muted) && !soundOn && playingAt !== null && now - playingAt <= AUTO_UNMUTE_WINDOW_MS) {
+        unmutedAt = now
         postTikTokCommand(iframe, 'unMute')
-      } else if (data.value === 2 && unmutedAt !== null && !fellBack && Date.now() - unmutedAt <= SOUND_BLOCK_WINDOW_MS) {
+      } else if (data.type === 'onStateChange' && data.value === 2 && unmutedAt !== null && now - unmutedAt <= SOUND_BLOCK_WINDOW_MS) {
         // 소리가 막히면(iOS) 음소거로라도 이어서 재생
         fellBack = true
         postTikTokCommand(iframe, 'mute')
