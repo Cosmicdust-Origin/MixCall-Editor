@@ -9,14 +9,15 @@ datasource db {
 }
 
 model Profile {
-  id         String      @id
-  nickname   String?
-  createdAt  DateTime    @default(now())
-  callSheets CallSheet[]
-  mixPresets MixPreset[]
-  comments   Comment[]
-  bookmarks  Bookmark[]
-  likes      Like[]
+  id                  String      @id
+  nickname            String?
+  createdAt           DateTime    @default(now())
+  notificationsSeenAt DateTime?
+  callSheets          CallSheet[]
+  mixPresets          MixPreset[]
+  comments            Comment[]
+  bookmarks           Bookmark[]
+  likes               Like[]
 }
 
 model Artist {

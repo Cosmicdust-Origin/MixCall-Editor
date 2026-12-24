@@ -20,7 +20,7 @@ export async function GET(req: NextRequest) {
     where: { userId },
     include: {
       sheet: {
-        include: { user: true, _count: { select: { likes: true } } },
+        include: { user: { select: { nickname: true } }, _count: { select: { likes: true } } },
       },
     },
     orderBy: { createdAt: 'desc' },

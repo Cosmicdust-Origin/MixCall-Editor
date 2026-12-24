@@ -6,6 +6,7 @@ import ShareButton from '@/components/ShareButton'
 import type { Metadata } from 'next'
 import Comments from '@/components/Comments'
 import LikeButton from '@/components/LikeButton'
+import NotificationBell from '@/components/NotificationBell'
 import BookmarkButton from '@/components/BookmarkButton'
 import ReferencePlayer from '@/components/ReferencePlayer'
 import SheetTagEditor from '@/components/SheetTagEditor'
@@ -25,7 +26,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const devSheet = await getDevProductionSheet(id)
   const sheet = devSheet ?? await prisma.callSheet.findUnique({
       where: { id },
-      include: { user: true },
+      include: { user: { select: { nickname: true } } },
     })
 
   if (!sheet || !sheet.isPublic) return {}
@@ -69,7 +70,7 @@ export default async function SheetPage({ params, searchParams }: {
   const devSheet = await getDevProductionSheet(id)
   const sheet = devSheet ?? await prisma.callSheet.findUnique({
       where: { id },
-      include: { user: true, tags: { include: { tag: true } } },
+      include: { user: { select: { nickname: true } }, tags: { include: { tag: true } } },
     })
   const isDevSnapshot = Boolean(devSheet)
 
@@ -83,9 +84,10 @@ export default async function SheetPage({ params, searchParams }: {
   return (
     <div className="min-h-screen bg-gray-50">
       <header className="bg-white border-b border-gray-200 shadow-sm px-4 py-3">
-        <div className="max-w-2xl mx-auto flex items-center justify-between">
+        {/* 좁은 화면: 첫 줄에 로고, 알림, 만들기. 둘째 줄에 이 콜표에 대한 버튼 */}
+        <div className="max-w-2xl mx-auto flex flex-wrap items-center justify-between gap-2 whitespace-nowrap">
           <Link href="/" className="text-red-500 font-black text-lg">📣 믹스콜 에디터</Link>
-          <div className="flex items-center gap-2">
+          <div className="order-last sm:order-none w-full sm:w-auto sm:ml-auto flex items-center justify-end gap-2">
             {isDevSnapshot ? (
               <span className="text-xs px-2.5 py-1 rounded-full bg-blue-50 border border-blue-100 text-blue-500">
                 운영 데이터 복사본
@@ -97,6 +99,9 @@ export default async function SheetPage({ params, searchParams }: {
                 <ShareButton path={`/sheet/${id}`} />
               </>
             )}
+          </div>
+          <div className="flex items-center gap-2">
+            {!isDevSnapshot && <NotificationBell />}
             <Link href="/editor"
               className="text-xs px-3 py-1.5 rounded-lg bg-gray-900 text-white hover:bg-gray-700 transition-colors">
               ✏️ 내 콜표 만들기

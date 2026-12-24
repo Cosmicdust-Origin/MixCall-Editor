@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { supabase } from '@/lib/supabase'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+import NotificationBell from '@/components/NotificationBell'
 import type { User } from '@supabase/supabase-js'
 
 interface MySheet {
@@ -81,16 +82,17 @@ export default function MyPage() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <header className="bg-white border-b border-gray-200 shadow-sm px-4 py-3 flex items-center justify-between">
-        <div className="flex items-center gap-3">
+      <header className="bg-white border-b border-gray-200 shadow-sm px-4 py-3 flex items-center justify-between gap-2">
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3 whitespace-nowrap">
           <Link href="/" className="text-red-500 font-black text-lg">📣 믹스콜 에디터</Link>
           <span className="text-gray-300">|</span>
           <span className="text-sm text-gray-500">내 페이지</span>
         </div>
-        <div className="flex items-center gap-2">
-          <span className="text-xs text-gray-400">{user?.email}</span>
+        <div className="flex min-w-0 items-center gap-2">
+          <NotificationBell />
+          <span className="hidden sm:block min-w-0 truncate text-xs text-gray-500">{user?.email}</span>
           <button onClick={handleLogout}
-            className="text-xs px-3 py-1.5 rounded border border-gray-200 text-gray-500 hover:text-gray-700">
+            className="shrink-0 whitespace-nowrap text-xs px-3 py-1.5 rounded border border-gray-200 text-gray-500 hover:text-gray-700">
             로그아웃</button>
         </div>
       </header>

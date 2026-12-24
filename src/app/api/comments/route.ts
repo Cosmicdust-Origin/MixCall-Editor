@@ -43,12 +43,23 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: '권한 없음' }, { status: 403 })
   }
 
+  // 답글은 같은 콜표의 최상위 댓글에만 달 수 있다
+  const hasParent = parentId !== undefined && parentId !== null
+  if (hasParent) {
+    const parent = typeof parentId === 'string'
+      ? await prisma.comment.findUnique({ where: { id: parentId }, select: { sheetId: true, parentId: true } })
+      : null
+    if (!parent || parent.sheetId !== sheetId || parent.parentId !== null) {
+      return NextResponse.json({ error: '잘못된 답글' }, { status: 400 })
+    }
+  }
+
   const comment = await prisma.comment.create({
     data: {
       sheetId,
       userId,
       content: content.trim(),
-      parentId: parentId || null,
+      parentId: hasParent ? parentId : null,
     },
     include: { user: { select: { nickname: true } } },
   })

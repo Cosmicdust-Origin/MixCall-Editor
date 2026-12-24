@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { supabase } from '@/lib/supabase'
 import type { User } from '@supabase/supabase-js'
 
@@ -19,9 +19,16 @@ interface Comment {
   }[]
 }
 
-async function loadComments(sheetId: string): Promise<Comment[]> {
-  const res = await fetch(`/api/comments?sheetId=${sheetId}`)
-  return res.json()
+// 실패하면 null (이전 목록을 유지한다)
+async function loadComments(sheetId: string): Promise<Comment[] | null> {
+  try {
+    const res = await fetch(`/api/comments?sheetId=${sheetId}`)
+    if (!res.ok) return null
+    const data = await res.json()
+    return Array.isArray(data) ? data : null
+  } catch {
+    return null
+  }
 }
 
 export default function Comments({ sheetId }: { sheetId: string }) {
@@ -32,15 +39,41 @@ export default function Comments({ sheetId }: { sheetId: string }) {
   const [replyInput, setReplyInput] = useState('')
   const [loading, setLoading] = useState(false)
 
+  const [loadedSheetId, setLoadedSheetId] = useState<string | null>(null)
+  const rootRef = useRef<HTMLDivElement>(null)
+
   useEffect(() => {
+    let cancelled = false
+    const refresh = async () => {
+      const list = await loadComments(sheetId)
+      if (list && !cancelled) setComments(list)
+    }
     supabase.auth.getSession().then(({ data: { session } }) => {
       setUser(session?.user ?? null)
     })
-    loadComments(sheetId).then(setComments)
+    refresh().then(() => {
+      if (!cancelled) setLoadedSheetId(sheetId)
+    })
+    window.addEventListener('comments:refresh', refresh)
+    return () => {
+      cancelled = true
+      window.removeEventListener('comments:refresh', refresh)
+    }
   }, [sheetId])
 
+  // 댓글은 이동한 뒤에 불러와지므로 첫 로딩이 끝나면 한 번 더 맞춰 스크롤한다
+  useEffect(() => {
+    const root = rootRef.current
+    if (!loadedSheetId || !root) return
+    // 상단에 고정된 참고영상이 댓글 제목을 가리지 않게 그 높이만큼 여백을 둔다
+    const player = document.querySelector<HTMLElement>('[data-pinned-player]')
+    if (player) root.style.scrollMarginTop = `${player.offsetHeight + 8}px`
+    if (window.location.hash === '#comments') root.scrollIntoView()
+  }, [loadedSheetId])
+
   const fetchComments = async () => {
-    setComments(await loadComments(sheetId))
+    const list = await loadComments(sheetId)
+    if (list) setComments(list)
   }
 
   const getToken = async () => {
@@ -90,9 +123,11 @@ export default function Comments({ sheetId }: { sheetId: string }) {
   const formatDate = (d: string) =>
     new Date(d).toLocaleDateString('ko-KR', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
 
+  const totalCount = comments.reduce((sum, c) => sum + 1 + c.replies.length, 0)
+
   return (
-    <div className="mt-8">
-      <h3 className="font-bold text-gray-700 mb-4">💬 댓글 {comments.length > 0 ? `${comments.length}개` : ''}</h3>
+    <div ref={rootRef} id="comments" className="mt-8 scroll-mt-4">
+      <h3 className="font-bold text-gray-700 mb-4">💬 댓글 {totalCount > 0 ? `${totalCount}개` : ''}</h3>
 
       {/* 댓글 목록 */}
       <div className="flex flex-col gap-4 mb-6">

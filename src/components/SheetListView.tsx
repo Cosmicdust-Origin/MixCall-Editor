@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/prisma'
 import Link from 'next/link'
 import AuthButton from '@/components/AuthButton'
+import NotificationBell from '@/components/NotificationBell'
 import SearchBar from '@/components/SearchBar'
 import SheetCard from '@/components/SheetCard'
 import Pagination from '@/components/Pagination'
@@ -63,7 +64,7 @@ async function getPublicSheets(query: string | undefined, tags: string[], mode: 
       skip: (effectivePage - 1) * PAGE_SIZE,
       take: PAGE_SIZE,
       include: {
-        user: true,
+        user: { select: { nickname: true } },
         _count: { select: { likes: true, comments: true } },
         tags: { include: { tag: true } },
       },
@@ -90,17 +91,18 @@ export default async function SheetListView({ q, tags, mode, pageParam, tagPath 
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <header className="bg-white border-b border-gray-200 shadow-sm px-4 py-4">
-        <div className="max-w-2xl mx-auto flex items-center justify-between">
+      <header className="bg-white border-b border-gray-200 shadow-sm px-3 sm:px-4 py-4">
+        <div className="max-w-2xl mx-auto flex items-center justify-between gap-2">
           {/* 로고: 검색·태그·페이지를 모두 풀고 메인 첫 화면으로 */}
-          <Link href="/" className="block hover:opacity-80 transition-opacity">
-            <h1 className="text-red-500 font-black text-xl">📣 믹스콜 에디터</h1>
+          <Link href="/" className="block min-w-0 hover:opacity-80 transition-opacity">
+            <h1 className="text-red-500 font-black text-base sm:text-xl break-keep">📣 믹스콜 에디터</h1>
             <p className="text-xs text-gray-400 mt-0.5 break-keep">아이돌 공연 콜/믹스 표 제작 도구</p>
           </Link>
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <NotificationBell />
             <AuthButton />
             <Link href="/editor"
-  className="text-sm px-4 py-2 rounded-lg bg-gray-900 text-white hover:bg-gray-700 transition-colors break-keep text-center">
+  className="w-[5.5rem] sm:w-auto text-xs sm:text-sm px-2 sm:px-4 py-2 rounded-lg bg-gray-900 text-white hover:bg-gray-700 transition-colors break-keep text-center">
   ✏️ 콜/믹스 표 만들기
 </Link>
           </div>
