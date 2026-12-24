@@ -13,6 +13,7 @@ import SheetTagEditor from '@/components/SheetTagEditor'
 import SheetBlocks from '@/components/SheetBlocks'
 import { parseSheetView } from '@/lib/sheetSections'
 import { getDevProductionSheet } from '@/lib/devProductionSnapshot'
+import Icon from '@/components/Icon'
 
 const VIEW_OPTIONS = [
   { view: 'full', label: '전체' },
@@ -86,7 +87,7 @@ export default async function SheetPage({ params, searchParams }: {
       <header className="bg-white border-b border-gray-200 shadow-sm px-4 py-3">
         {/* 좁은 화면: 첫 줄에 로고, 알림, 만들기. 둘째 줄에 이 콜표에 대한 버튼 */}
         <div className="max-w-2xl mx-auto flex flex-wrap items-center justify-between gap-2 whitespace-nowrap">
-          <Link href="/" className="text-red-500 font-black text-lg">📣 믹스콜 에디터</Link>
+          <Link href="/" className="inline-flex items-center gap-1 text-red-500 font-black text-lg"><Icon name="megaphone" />믹스콜 에디터</Link>
           <div className="order-last sm:order-none w-full sm:w-auto sm:ml-auto flex items-center justify-end gap-2">
             {isDevSnapshot ? (
               <span className="text-xs px-2.5 py-1 rounded-full bg-blue-50 border border-blue-100 text-blue-500">
@@ -103,8 +104,8 @@ export default async function SheetPage({ params, searchParams }: {
           <div className="flex items-center gap-2">
             {!isDevSnapshot && <NotificationBell />}
             <Link href="/editor"
-              className="text-xs px-3 py-1.5 rounded-lg bg-gray-900 text-white hover:bg-gray-700 transition-colors">
-              ✏️ 내 콜표 만들기
+              className="inline-flex items-center gap-1 text-xs px-3 py-1.5 rounded-lg bg-gray-900 text-white hover:bg-gray-700 transition-colors">
+              <Icon name="pencil" />내 콜표 만들기
             </Link>
           </div>
         </div>

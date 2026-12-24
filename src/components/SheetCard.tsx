@@ -6,6 +6,7 @@ import { getTagPath } from '@/lib/tagLinks'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import type { User } from '@supabase/supabase-js'
+import Icon from '@/components/Icon'
 
 interface SheetCardData {
   id: string
@@ -94,10 +95,10 @@ export default function SheetCard({ sheet }: Props) {
         {(likeCount > 0 || commentCount > 0 || (sheet.tags?.length ?? 0) > 0) && (
           <div className="flex flex-wrap items-center gap-1 mt-1">
             {likeCount > 0 && (
-              <span className="text-xs text-red-400 mr-0.5" aria-label={`좋아요 ${likeCount}개`}>❤️ {likeCount}</span>
+              <span className="inline-flex items-center gap-1 text-xs text-red-400 mr-0.5" aria-label={`좋아요 ${likeCount}개`}><Icon name="heart" />{likeCount}</span>
             )}
             {commentCount > 0 && (
-              <span className="text-xs text-gray-500 mr-0.5" aria-label={`댓글 ${commentCount}개`}>💬 {commentCount}</span>
+              <span className="inline-flex items-center gap-1 text-xs text-gray-500 mr-0.5" aria-label={`댓글 ${commentCount}개`}><Icon name="comment" />{commentCount}</span>
             )}
             {sheet.tags?.map(t => (
               <button
@@ -115,15 +116,18 @@ export default function SheetCard({ sheet }: Props) {
         {user && (
           <button
             onClick={handleBookmark}
-            className={`text-xs px-2 py-1 rounded border transition-colors ${
+            aria-pressed={bookmarked}
+            aria-label={bookmarked ? undefined : '북마크'}
+            className={`inline-flex items-center justify-center gap-1 min-h-[22px] min-w-[34px] text-xs px-2 py-1 rounded border transition-colors ${
               bookmarked
-                ? 'bg-yellow-50 border-yellow-300 text-yellow-600'
-                : 'border-gray-200 text-gray-300 hover:border-yellow-300 hover:text-yellow-400'
+                ? 'bg-red-50 border-red-200 text-red-500'
+                : 'border-gray-200 text-gray-500 hover:border-red-200 hover:text-red-400'
             }`}>
-            {bookmarked ? '🔖 저장됨' : '🔖'}
+            <Icon name="bookmark" outline={!bookmarked} />
+            {bookmarked && '저장됨'}
           </button>
         )}
-        <span className="text-gray-300 text-sm">→</span>
+        <span className="text-gray-400 text-sm"><Icon name="right" /></span>
       </div>
     </div>
   )

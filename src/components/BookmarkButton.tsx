@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '@/lib/supabase'
 import type { User } from '@supabase/supabase-js'
+import Icon from '@/components/Icon'
 
 export default function BookmarkButton({ sheetId }: { sheetId: string }) {
   const [bookmarked, setBookmarked] = useState(false)
@@ -42,13 +43,15 @@ export default function BookmarkButton({ sheetId }: { sheetId: string }) {
     <button
       onClick={handleBookmark}
       disabled={loading}
+      aria-pressed={bookmarked}
       className={`flex items-center gap-1 px-3 py-1.5 rounded-lg border text-sm transition-colors ${
         bookmarked
-          ? 'bg-yellow-50 border-yellow-200 text-yellow-500'
-          : 'border-gray-200 text-gray-400 hover:border-yellow-200 hover:text-yellow-400'
+          ? 'bg-red-50 border-red-200 text-red-500'
+          : 'border-gray-200 text-gray-500 hover:border-red-200 hover:text-red-400'
       } disabled:cursor-default`}
     >
-    {bookmarked ? '🔖 북마크됨' : '🔖 북마크'}
+      <Icon name="bookmark" outline={!bookmarked} />
+      {bookmarked ? '북마크됨' : '북마크'}
     </button>
   )
 }

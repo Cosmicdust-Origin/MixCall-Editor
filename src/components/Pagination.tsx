@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import Icon from '@/components/Icon'
 
 interface Props {
   page: number
@@ -30,15 +31,15 @@ export default function Pagination({ page, totalPages, query, tags, mode, tagPat
     items.push(n)
   })
 
-  const navBase = 'h-8 px-3 inline-flex items-center text-xs rounded-lg border'
+  const navBase = 'h-8 px-3 inline-flex items-center gap-1 text-xs rounded-lg border'
   const numBase = 'min-w-8 h-8 inline-flex items-center justify-center text-xs rounded-lg border'
 
   return (
     <nav aria-label="페이지 이동" className="flex items-center justify-center gap-1 mt-4 flex-wrap">
       {page > 1 ? (
-        <Link href={href(page - 1)} className={`${navBase} border-gray-200 text-gray-600 hover:bg-gray-50`}>← 이전</Link>
+        <Link href={href(page - 1)} className={`${navBase} border-gray-200 text-gray-600 hover:bg-gray-50`}><Icon name="left" />이전</Link>
       ) : (
-        <span className={`${navBase} text-gray-300 border-gray-100`}>← 이전</span>
+        <span className={`${navBase} text-gray-300 border-gray-100`}><Icon name="left" />이전</span>
       )}
       {items.map((it, i) => it === 'gap' ? (
         <span key={`gap-${i}`} className="text-xs text-gray-300 px-1">…</span>
@@ -48,9 +49,9 @@ export default function Pagination({ page, totalPages, query, tags, mode, tagPat
         <Link key={it} href={href(it)} className={`${numBase} border-gray-200 text-gray-600 hover:bg-gray-50`}>{it}</Link>
       ))}
       {page < totalPages ? (
-        <Link href={href(page + 1)} className={`${navBase} border-gray-200 text-gray-600 hover:bg-gray-50`}>다음 →</Link>
+        <Link href={href(page + 1)} className={`${navBase} border-gray-200 text-gray-600 hover:bg-gray-50`}>다음<Icon name="right" /></Link>
       ) : (
-        <span className={`${navBase} text-gray-300 border-gray-100`}>다음 →</span>
+        <span className={`${navBase} text-gray-300 border-gray-100`}>다음<Icon name="right" /></span>
       )}
     </nav>
   )

@@ -20,6 +20,7 @@ import { ChangeKind, useEditorHistory } from '@/lib/useEditorHistory'
 import { supabase } from '@/lib/supabase'
 import { useRouter } from 'next/navigation'
 import type { User } from '@supabase/supabase-js'
+import Icon from '@/components/Icon'
 
 type SheetTagResponse = {
   tag: {
@@ -795,36 +796,36 @@ export default function EditorPage() {
       <header className="sticky top-0 z-50 bg-white border-b border-gray-200 shadow-sm px-4 py-3">
         {/* 1행: 로고 + 저장/로그인 */}
         <div className="flex items-center justify-between gap-2">
-          <button type="button" onClick={() => navigateTo('/')} className="text-red-500 font-black text-lg shrink-0">📣 믹스콜 에디터</button>
-          <div className="flex items-center gap-2 ml-auto">
+          <button type="button" onClick={() => navigateTo('/')} className="text-red-500 font-black text-base sm:text-lg shrink-0 inline-flex items-center gap-1"><Icon name="megaphone" />믹스콜 에디터</button>
+          <div className="flex items-center gap-1.5 sm:gap-2 ml-auto">
             {user && (
               <button
                 onClick={togglePublic}
-                className={`text-xs px-3 py-1.5 rounded-lg border transition-colors shrink-0 ${isPublic ? 'bg-green-50 border-green-200 text-green-600' : 'border-gray-200 text-gray-400'}`}>
-                {isPublic ? '🌐 공개' : '🔒 비공개'}
+                className={`text-xs px-2 sm:px-3 py-1.5 rounded-lg border transition-colors shrink-0 inline-flex items-center gap-1 ${isPublic ? 'bg-green-50 border-green-200 text-green-600' : 'border-gray-200 text-gray-400'}`}>
+                {isPublic ? <><Icon name="globe" />공개</> : <><Icon name="lock" />비공개</>}
               </button>
             )}
             {user ? (
               <button
                 onClick={handleSave}
                 disabled={saving}
-                className="text-xs px-4 py-1.5 rounded-lg bg-gray-900 text-white hover:bg-gray-700 disabled:opacity-30 transition-colors shrink-0">
-                {saving ? '저장 중…' : savedId ? '✓ 업데이트' : '저장'}
+                className="text-xs px-2 sm:px-4 py-1.5 rounded-lg bg-gray-900 text-white hover:bg-gray-700 disabled:opacity-30 transition-colors shrink-0 inline-flex items-center justify-center gap-1">
+                {saving ? '저장 중…' : savedId ? <><Icon name="check" inherit />업데이트</> : '저장'}
               </button>
             ) : (
               <button
                 onClick={() => navigateTo('/login')}
-                className="text-xs px-4 py-1.5 rounded-lg bg-gray-900 text-white hover:bg-gray-700 transition-colors shrink-0">
-                🔑 로그인 후 저장
+                className="text-xs px-2 sm:px-4 py-1.5 rounded-lg bg-gray-900 text-white hover:bg-gray-700 transition-colors shrink-0 inline-flex items-center gap-1">
+                <Icon name="key" />로그인 후 저장
               </button>
             )}
             {user ? (
               <button onClick={() => navigateTo('/my')}
-                className="text-xs px-3 py-1.5 rounded-lg border border-gray-200 text-gray-500 hover:text-gray-700 shrink-0">
+                className="text-xs px-2 sm:px-3 py-1.5 rounded-lg border border-gray-200 text-gray-500 hover:text-gray-700 shrink-0">
                 내 콜표</button>
             ) : (
               <button onClick={() => navigateTo('/login')}
-                className="text-xs px-3 py-1.5 rounded-lg border border-gray-200 text-gray-500 hover:text-gray-700 shrink-0">
+                className="text-xs px-2 sm:px-3 py-1.5 rounded-lg border border-gray-200 text-gray-500 hover:text-gray-700 shrink-0">
                 로그인</button>
             )}
           </div>
@@ -836,13 +837,13 @@ export default function EditorPage() {
             value={artistName}
             onChange={e => changeArtistName(e.target.value)}
             placeholder="아티스트명"
-            className="flex-1 bg-transparent border-b border-gray-300 text-sm text-gray-700 px-1 py-1 outline-none focus:border-gray-500 placeholder:text-gray-400"
+            className="flex-1 min-w-0 bg-transparent border-b border-gray-300 text-sm text-gray-700 px-1 py-1 outline-none focus:border-gray-500 placeholder:text-gray-400"
           />
           <input
             value={songTitle}
             onChange={e => changeSongTitle(e.target.value)}
             placeholder="곡 제목"
-            className="flex-1 bg-transparent border-b border-gray-300 text-sm text-gray-700 px-1 py-1 outline-none focus:border-gray-500 placeholder:text-gray-400"
+            className="flex-1 min-w-0 bg-transparent border-b border-gray-300 text-sm text-gray-700 px-1 py-1 outline-none focus:border-gray-500 placeholder:text-gray-400"
           />
         </div>
 
@@ -851,19 +852,19 @@ export default function EditorPage() {
           <div className="flex rounded-lg border border-gray-200 overflow-hidden shrink-0">
             <button onClick={() => requestLanguageSwitch('jp')}
               className={`text-xs px-3 py-1.5 transition-colors whitespace-nowrap ${language === 'jp' ? 'bg-gray-800 text-white' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'}`}>
-              🇯🇵 일본어</button>
+              일본어</button>
             <button onClick={() => requestLanguageSwitch('ko')}
               className={`text-xs px-3 py-1.5 transition-colors whitespace-nowrap ${language === 'ko' ? 'bg-gray-800 text-white' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'}`}>
-              🇰🇷 한국어</button>
+              한국어</button>
           </div>
 
           <div className="flex rounded-lg border border-gray-200 overflow-hidden shrink-0">
             <button onClick={() => changeSongLang('jp')}
               className={`text-xs px-3 py-1.5 transition-colors whitespace-nowrap ${songLang === 'jp' ? 'bg-red-100 text-red-500' : 'text-gray-500 hover:bg-gray-50'}`}>
-              🇯🇵 일본 곡</button>
+              일본 곡</button>
             <button onClick={() => changeSongLang('ko')}
               className={`text-xs px-3 py-1.5 transition-colors whitespace-nowrap ${songLang === 'ko' ? 'bg-blue-100 text-blue-600' : 'text-gray-500 hover:bg-gray-50'}`}>
-              🇰🇷 한국 곡</button>
+              한국 곡</button>
             <button onClick={() => changeSongLang(null)}
               className={`text-xs px-3 py-1.5 transition-colors whitespace-nowrap ${songLang === null ? 'bg-gray-200 text-gray-600' : 'text-gray-500 hover:bg-gray-50'}`}>
               미분류</button>
@@ -871,11 +872,11 @@ export default function EditorPage() {
 
           <div className="flex rounded-lg border border-gray-200 overflow-hidden shrink-0">
             <button onClick={() => changeMode('edit')}
-              className={`text-xs px-3 py-1.5 transition-colors whitespace-nowrap ${mode === 'edit' ? 'bg-gray-800 text-white' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'}`}>
-              ✏️ 편집</button>
+              className={`text-xs px-3 py-1.5 transition-colors whitespace-nowrap inline-flex items-center gap-1 ${mode === 'edit' ? 'bg-gray-800 text-white' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'}`}>
+              <Icon name="pencil" />편집</button>
             <button onClick={() => changeMode('preview')}
-              className={`text-xs px-3 py-1.5 transition-colors whitespace-nowrap ${mode === 'preview' ? 'bg-gray-800 text-white' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'}`}>
-              👁️ 미리보기</button>
+              className={`text-xs px-3 py-1.5 transition-colors whitespace-nowrap inline-flex items-center gap-1 ${mode === 'preview' ? 'bg-gray-800 text-white' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'}`}>
+              <Icon name="eye" />미리보기</button>
           </div>
 
           <div className="flex rounded-lg border border-gray-200 overflow-hidden shrink-0">
@@ -901,7 +902,7 @@ export default function EditorPage() {
                 title="되돌리기 (Ctrl+Z)"
                 className="text-sm leading-none px-2 py-1 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-30"
               >
-                ↶
+                <Icon name="undo" />
               </button>
               <button
                 type="button"
@@ -913,7 +914,7 @@ export default function EditorPage() {
                 title="다시 실행 (Ctrl+Shift+Z)"
                 className="text-sm leading-none px-2 py-1 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-30"
               >
-                ↷
+                <Icon name="redo" />
               </button>
             </div>
           )}
@@ -926,7 +927,7 @@ export default function EditorPage() {
             />
             이 기기에 임시 자동저장
           </label>
-          {isDirty && <span className="text-xs text-orange-500">● 저장하지 않은 변경사항</span>}
+          {isDirty && <span className="text-xs text-orange-500 inline-flex items-center gap-1"><Icon name="dot" className="w-2 h-2" />저장하지 않은 변경사항</span>}
           {!isDirty && baseline && <span className="text-xs text-gray-300">저장된 상태</span>}
           {draftSavedAt && (
             <span className="text-xs text-blue-400">
@@ -949,7 +950,7 @@ export default function EditorPage() {
             <p className="flex-1">
               기본 모드로 열렸어요. 가사줄 믹스, 구간 시간 같은 기능은 <button type="button" onClick={() => changeEditorMode('advanced')} className="underline font-medium">고급 모드</button>에서 쓸 수 있습니다.
             </p>
-            <button type="button" aria-label="안내 닫기" onClick={dismissModeNotice} className="shrink-0 text-blue-400 hover:text-blue-600">✕</button>
+            <button type="button" aria-label="안내 닫기" onClick={dismissModeNotice} className="shrink-0 text-blue-400 hover:text-blue-600"><Icon name="close" /></button>
           </div>
         )}
         {mode === 'edit' ? (
@@ -964,9 +965,9 @@ export default function EditorPage() {
                 <button
                   type="button"
                   onClick={() => setTimeShift({ mode: 'manual', suggested: null })}
-                  className="self-start text-xs text-gray-500 hover:text-gray-700"
+                  className="self-start text-xs text-gray-500 hover:text-gray-700 inline-flex items-center gap-1"
                 >
-                  ⏱ 구간 시각 일괄 이동
+                  <Icon name="timer" />구간 시각 일괄 이동
                 </button>
               )}
               <div className="border-t border-gray-100" />
@@ -1080,8 +1081,8 @@ function Preview({ blocks, artistName, songTitle, language, referenceVideos, tag
           </div>
         )}
         <button onClick={handleCopy}
-          className="ml-auto text-sm px-3 py-1.5 rounded border border-gray-200 text-gray-500 hover:text-gray-700 transition-colors">
-          {copied ? '✓ 복사됨' : '📋 텍스트 복사'}</button>
+          className="ml-auto inline-flex items-center gap-1 text-sm px-3 py-1.5 rounded border border-gray-200 text-gray-500 hover:text-gray-700 transition-colors">
+          {copied ? <><Icon name="check" />복사됨</> : <><Icon name="clipboard" />텍스트 복사</>}</button>
       </div>
 
       {tags.length > 0 && (
@@ -1096,7 +1097,7 @@ function Preview({ blocks, artistName, songTitle, language, referenceVideos, tag
 
       {referenceVideos.length > 0 && (
         <div className="mb-4 bg-white rounded-xl border border-gray-100 shadow-sm p-4 space-y-4">
-          <p className="text-xs font-medium text-gray-400">🎬 참고영상</p>
+          <p className="flex items-center gap-1 text-xs font-medium text-gray-400"><Icon name="film" />참고영상</p>
           {referenceVideos.map((v, i) => (
             <VideoEmbed key={i} url={v.url} label={v.label} compact={false} />
           ))}

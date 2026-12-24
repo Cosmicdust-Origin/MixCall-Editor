@@ -5,6 +5,7 @@ import { LyricBlock, LyricLine, Language } from '@/types'
 import BlockWrapper from './BlockWrapper'
 import { useAdvancedEditor } from './EditorModeContext'
 import { PasteMode, createLyricLine, joinLyricLines, parseJapaneseKoreanPaste, splitPastedLines } from '@/lib/lyricLines'
+import Icon from '@/components/Icon'
 
 interface Props {
   block: LyricBlock
@@ -157,7 +158,7 @@ export default function LyricBlockComp({ block, language, pasteMode, onChange, o
                       type="button"
                       onClick={() => setLineMix(line.id, undefined)}
                       aria-label="믹스 삭제"
-                      className="text-xs text-red-300 hover:text-red-500 shrink-0">✕</button>
+                      className="text-xs text-red-300 hover:text-red-500 shrink-0"><Icon name="close" /></button>
                   </div>
                 )}
               </div>
@@ -165,19 +166,22 @@ export default function LyricBlockComp({ block, language, pasteMode, onChange, o
                 <div className="flex flex-col gap-1 mt-1 shrink-0">
                   <button
                     onClick={() => moveLine(line.id, 'up')}
+                    aria-label="줄 위로 이동"
                     disabled={idx === 0}
-                    className="text-gray-500 hover:text-gray-700 disabled:opacity-30 text-xs leading-none">↑</button>
+                    className="text-gray-500 hover:text-gray-700 disabled:opacity-30 text-xs leading-none"><Icon name="up" /></button>
                   <button
                     onClick={() => moveLine(line.id, 'down')}
+                    aria-label="줄 아래로 이동"
                     disabled={idx === block.lines.length - 1}
-                    className="text-gray-500 hover:text-gray-700 disabled:opacity-30 text-xs leading-none">↓</button>
+                    className="text-gray-500 hover:text-gray-700 disabled:opacity-30 text-xs leading-none"><Icon name="down" /></button>
                 </div>
               )}
               {(block.lines.length > 1 || (advanced && line.mix === undefined)) && (
                 <div className="flex flex-col items-center gap-1 mt-2 shrink-0">
                   {block.lines.length > 1 && (
                     <button onClick={() => removeLine(line.id)}
-                      className="text-gray-500 hover:text-red-500 text-sm leading-none transition-colors">✕</button>
+                      aria-label="줄 삭제"
+                      className="text-gray-500 hover:text-red-500 text-sm leading-none transition-colors"><Icon name="close" /></button>
                   )}
                   {advanced && line.mix === undefined && (
                     <button
@@ -200,15 +204,15 @@ export default function LyricBlockComp({ block, language, pasteMode, onChange, o
                   <button
                     type="button"
                     onClick={() => onSplit(idx + 1)}
-                    className="relative bg-white border border-gray-400 rounded-full text-xs px-2.5 py-0.5 text-gray-600 hover:text-red-500 hover:border-red-300 transition-colors shadow-sm z-10">
-                    ✂️ 분리
+                    className="relative inline-flex items-center gap-1 bg-white border border-gray-400 rounded-full text-xs px-2.5 py-0.5 text-gray-600 hover:text-red-500 hover:border-red-300 transition-colors shadow-sm z-10">
+                    <Icon name="scissors" />분리
                   </button>
                   <button
                     type="button"
                     aria-label="위아래 두 줄을 한 줄로 잇기"
                     onClick={() => joinLines(idx)}
-                    className="relative bg-white border border-gray-400 rounded-full text-xs px-2.5 py-0.5 text-gray-600 hover:text-blue-500 hover:border-blue-300 transition-colors shadow-sm z-10">
-                    🔗 잇기
+                    className="relative inline-flex items-center gap-1 bg-white border border-gray-400 rounded-full text-xs px-2.5 py-0.5 text-gray-600 hover:text-blue-500 hover:border-blue-300 transition-colors shadow-sm z-10">
+                    <Icon name="link" inherit />잇기
                   </button>
                 </div>
               </div>

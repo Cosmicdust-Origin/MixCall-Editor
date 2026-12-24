@@ -4,6 +4,8 @@ import { useState } from 'react';
 import { useShortVideoUrl } from '@/lib/useShortVideoUrl';
 import type { ReferenceVideo } from '@/types';
 import ShortUrlHint from './ShortUrlHint';
+import Icon from '@/components/Icon';
+import VideoTypeBadge from './VideoTypeBadge';
 
 interface ReferenceVideoManagerProps {
   videos: ReferenceVideo[];
@@ -23,14 +25,6 @@ function getUrlType(url: string): 'youtube' | 'tiktok' | 'twitter' | 'other' {
   } catch { /* noop */ }
   return 'other';
 }
-
-const TYPE_STYLE = {
-  youtube: 'bg-red-950/50 text-red-400 border-red-900/50',
-  tiktok:  'bg-gray-900 text-white border-gray-900',
-  twitter: 'bg-sky-950/50 text-sky-400 border-sky-900/50',
-  other:   'bg-gray-800/60 text-gray-400 border-gray-700',
-};
-const TYPE_LABEL = { youtube: '▶ YT', tiktok: '♪ TikTok', twitter: '✕ X', other: '🔗' };
 
 export default function ReferenceVideoManager({ videos, onChange }: ReferenceVideoManagerProps) {
   const [open, setOpen] = useState(videos.length > 0);
@@ -67,7 +61,7 @@ export default function ReferenceVideoManager({ videos, onChange }: ReferenceVid
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
-        <span className="text-xs font-medium text-gray-400">🎬 곡 참고영상</span>
+        <span className="inline-flex items-center gap-1 text-xs font-medium text-gray-400"><Icon name="film" />곡 참고영상</span>
         {videos.length === 0 && (
           <button
             type="button"
@@ -84,9 +78,7 @@ export default function ReferenceVideoManager({ videos, onChange }: ReferenceVid
         const t = getUrlType(v.url);
         return (
           <div key={i} className="flex items-center gap-2 group">
-            <span className={`text-xs px-1.5 py-0.5 rounded border shrink-0 ${TYPE_STYLE[t]}`}>
-              {TYPE_LABEL[t]}
-            </span>
+            <VideoTypeBadge type={t} />
             <span className="text-xs text-gray-400 truncate flex-1 min-w-0">
               {v.label ? <><span className="text-gray-300">{v.label}</span>: </> : null}
               {v.url}
@@ -98,7 +90,7 @@ export default function ReferenceVideoManager({ videos, onChange }: ReferenceVid
                          transition-all shrink-0"
               aria-label="삭제"
             >
-              ✕
+              <Icon name="close" />
             </button>
           </div>
         );

@@ -7,6 +7,7 @@ import SheetCard from '@/components/SheetCard'
 import Pagination from '@/components/Pagination'
 import ShareButton from '@/components/ShareButton'
 import { getDevProductionSnapshot } from '@/lib/devProductionSnapshot'
+import Icon from '@/components/Icon'
 
 const PAGE_SIZE = 20
 
@@ -95,15 +96,19 @@ export default async function SheetListView({ q, tags, mode, pageParam, tagPath 
         <div className="max-w-2xl mx-auto flex items-center justify-between gap-2">
           {/* 로고: 검색·태그·페이지를 모두 풀고 메인 첫 화면으로 */}
           <Link href="/" className="block min-w-0 hover:opacity-80 transition-opacity">
-            <h1 className="text-red-500 font-black text-base sm:text-xl break-keep">📣 믹스콜 에디터</h1>
+            <h1 className="flex items-center gap-1 text-red-500 font-black text-base sm:text-xl break-keep">
+              <Icon name="megaphone" />
+              <span>믹스콜 에디터</span>
+            </h1>
             <p className="text-xs text-gray-400 mt-0.5 break-keep">아이돌 공연 콜/믹스 표 제작 도구</p>
           </Link>
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <NotificationBell />
             <AuthButton />
             <Link href="/editor"
-  className="w-[5.5rem] sm:w-auto text-xs sm:text-sm px-2 sm:px-4 py-2 rounded-lg bg-gray-900 text-white hover:bg-gray-700 transition-colors break-keep text-center">
-  ✏️ 콜/믹스 표 만들기
+  className="inline-flex items-center justify-center gap-1 w-[5.5rem] sm:w-auto text-xs sm:text-sm px-2 sm:px-4 py-2 rounded-lg bg-gray-900 text-white hover:bg-gray-700 transition-colors break-keep text-center">
+  <Icon name="pencil" />
+  <span>콜/믹스 표 만들기</span>
 </Link>
           </div>
         </div>
@@ -117,7 +122,7 @@ export default async function SheetListView({ q, tags, mode, pageParam, tagPath 
             <h2 className="font-bold text-gray-800 min-w-0 break-words">
               {tags.length > 0
                 ? tags.map(t => `#${t}`).join(' ') + ' 콜/믹스 표'
-                : q ? `"${q}" 검색 결과` : '📋 등록된 콜/믹스 표'}
+                : q ? `"${q}" 검색 결과` : <><Icon name="clipboard" className="mr-1" />등록된 콜/믹스 표</>}
               <span className="text-sm font-normal text-gray-400 ml-2">{total}개</span>
             </h2>
             {tagPath && <div className="shrink-0"><ShareButton path={tagPath} /></div>}
@@ -125,7 +130,7 @@ export default async function SheetListView({ q, tags, mode, pageParam, tagPath 
 
           {sheets.length === 0 ? (
             <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-8 text-center">
-              <p className="text-4xl mb-3">📝</p>
+              <p className="text-4xl mb-3"><Icon name="note" /></p>
               <p className="text-gray-400 text-sm">아직 등록된 콜/믹스 표가 없어요</p>
               <p className="text-gray-300 text-xs mt-1">첫 번째 콜/믹스 표를 만들어보세요!</p>
               <Link href="/editor"
@@ -149,8 +154,8 @@ export default async function SheetListView({ q, tags, mode, pageParam, tagPath 
         <div className="bg-red-50 border border-red-100 rounded-xl p-5 text-center mb-6">
           <p className="text-gray-600 text-sm mb-3">직접 콜/믹스 표를 만들고 싶다면?</p>
           <Link href="/editor"
-            className="inline-block text-sm px-6 py-2.5 rounded-lg bg-red-500 text-white hover:bg-red-600 transition-colors font-medium">
-            ✏️ 믹스콜 에디터 바로가기
+            className="inline-flex items-center justify-center gap-1 text-sm px-6 py-2.5 rounded-lg bg-red-500 text-white hover:bg-red-600 transition-colors font-medium">
+            <Icon name="pencil" inherit />믹스콜 에디터 바로가기
           </Link>
         </div>
 

@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '@/lib/supabase'
 import { useRouter } from 'next/navigation'
+import Icon from '@/components/Icon'
 
 export default function SetupPage() {
   const router = useRouter()
@@ -41,7 +42,7 @@ export default function SetupPage() {
     <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
       <div className="w-full max-w-sm bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
         <div className="mb-8 text-center">
-          <span className="text-2xl">📣</span>
+          <span className="text-2xl"><Icon name="megaphone" /></span>
           <h1 className="text-xl font-black text-gray-900 mt-2">닉네임 설정</h1>
           <p className="text-sm text-gray-400 mt-1">콜표에 표시될 이름을 정해줘요</p>
         </div>

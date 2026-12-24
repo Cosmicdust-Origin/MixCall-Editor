@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase'
+import Icon from '@/components/Icon'
 
 function authHeaders(accessToken?: string): HeadersInit {
   return accessToken ? { Authorization: `Bearer ${accessToken}` } : {}
@@ -59,13 +60,15 @@ export default function LikeButton({ sheetId }: { sheetId: string }) {
     <button
       onClick={handleLike}
       disabled={loading}
+      aria-pressed={liked}
+      aria-label={`좋아요 ${count}개`}
       className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-sm transition-colors ${
         liked
           ? 'bg-red-50 border-red-200 text-red-500'
-          : 'border-gray-200 text-gray-400 hover:border-red-200 hover:text-red-400'
+          : 'border-gray-200 text-gray-500 hover:border-red-200 hover:text-red-400'
       } disabled:cursor-default disabled:opacity-60`}
     >
-      <span>{liked ? '❤️' : '🤍'}</span>
+      <Icon name="heart" outline={!liked} />
       <span className="font-medium">{count}</span>
     </button>
   )

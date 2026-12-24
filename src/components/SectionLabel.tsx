@@ -5,6 +5,7 @@ import EmbedIframe from '@/components/EmbedIframe'
 import { getPlayerVideoKey, requestSeek, subscribePlayer } from '@/lib/playerBus'
 import { formatTime } from '@/lib/sectionTime'
 import { parseVideoKey, pauseOtherEmbeds } from '@/lib/video'
+import Icon from '@/components/Icon'
 
 const OPEN_EVENT = 'mixcall:section-player'
 
@@ -56,7 +57,7 @@ export default function SectionLabel({ blockId, label, comment, badgeClass, time
           className={`text-xs font-bold px-2 py-0.5 rounded ${badgeClass} inline-flex items-center gap-1 hover:opacity-80 transition-opacity`}
         >
           {label}
-          <span className="font-normal opacity-80">▶</span>
+          <Icon name="play" className="opacity-80" />
         </button>
         {commentEl}
       </div>
@@ -87,7 +88,7 @@ export default function SectionLabel({ blockId, label, comment, badgeClass, time
           className={`text-xs font-bold px-2 py-0.5 rounded ${badgeClass} inline-flex items-center gap-1 hover:opacity-80 transition-opacity`}
         >
           {label}
-          <span className="font-normal opacity-80">{open ? '■' : '▶'}</span>
+          <Icon name={open ? 'stop' : 'play'} className="opacity-80" />
         </button>
         {commentEl}
       </div>

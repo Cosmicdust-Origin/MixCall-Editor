@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import NotificationBell from '@/components/NotificationBell'
 import type { User } from '@supabase/supabase-js'
+import Icon from '@/components/Icon'
 
 interface MySheet {
   id: string
@@ -84,7 +85,7 @@ export default function MyPage() {
     <div className="min-h-screen bg-gray-50">
       <header className="bg-white border-b border-gray-200 shadow-sm px-4 py-3 flex items-center justify-between gap-2">
         <div className="flex shrink-0 items-center gap-2 sm:gap-3 whitespace-nowrap">
-          <Link href="/" className="text-red-500 font-black text-lg">📣 믹스콜 에디터</Link>
+          <Link href="/" className="inline-flex items-center gap-1 text-red-500 font-black text-lg"><Icon name="megaphone" />믹스콜 에디터</Link>
           <span className="text-gray-300">|</span>
           <span className="text-sm text-gray-500">내 페이지</span>
         </div>
@@ -107,8 +108,9 @@ export default function MyPage() {
           </button>
           <button
             onClick={() => setTab('bookmarks')}
-            className={`flex-1 text-sm py-1.5 rounded-md transition-colors ${tab === 'bookmarks' ? 'bg-white text-gray-800 font-medium shadow-sm' : 'text-gray-500'}`}>
-            🔖 북마크 {bookmarks.length > 0 && `(${bookmarks.length})`}
+            className={`flex-1 inline-flex items-center justify-center gap-1 text-sm py-1.5 rounded-md transition-colors ${tab === 'bookmarks' ? 'bg-white text-gray-800 font-medium shadow-sm' : 'text-gray-500'}`}>
+            <Icon name="bookmark" />
+            <span>북마크 {bookmarks.length > 0 && `(${bookmarks.length})`}</span>
           </button>
         </div>
 
@@ -126,7 +128,7 @@ export default function MyPage() {
         ) : tab === 'my' ? (
           sheets.length === 0 ? (
             <div className="text-center text-gray-400 py-20">
-              <p className="text-4xl mb-3">📝</p>
+              <p className="text-4xl mb-3"><Icon name="note" /></p>
               <p>아직 저장된 콜표가 없어요</p>
               <button onClick={() => router.push('/editor')}
                 className="mt-4 text-sm px-4 py-2 rounded-lg bg-gray-900 text-white hover:bg-gray-700 transition-colors">
@@ -139,8 +141,8 @@ export default function MyPage() {
                   className="bg-white rounded-xl border border-gray-100 shadow-sm p-4 flex items-center justify-between">
                   <Link href={`/sheet/${sheet.id}`} className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className={`text-xs px-2 py-0.5 rounded-full ${sheet.isPublic ? 'bg-green-50 text-green-600' : 'bg-gray-100 text-gray-400'}`}>
-                        {sheet.isPublic ? '🌐 공개' : '🔒 비공개'}
+                      <span className={`inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full ${sheet.isPublic ? 'bg-green-50 text-green-600' : 'bg-gray-100 text-gray-400'}`}>
+                        {sheet.isPublic ? <><Icon name="globe" />공개</> : <><Icon name="lock" />비공개</>}
                       </span>
                     </div>
                     <p className="font-medium text-gray-800 mt-1 truncate">
@@ -166,7 +168,7 @@ export default function MyPage() {
         ) : (
           bookmarks.length === 0 ? (
             <div className="text-center text-gray-400 py-20">
-              <p className="text-4xl mb-3">🔖</p>
+              <p className="text-4xl mb-3"><Icon name="bookmark" /></p>
               <p>북마크한 콜표가 없어요</p>
             </div>
           ) : (
@@ -189,14 +191,14 @@ export default function MyPage() {
                         <p className="text-xs text-gray-400">by {bookmark.sheet.user.nickname}</p>
                       )}
                       {bookmark.sheet._count.likes > 0 && (
-                        <p className="text-xs text-red-400">❤️ {bookmark.sheet._count.likes}</p>
+                        <p className="flex items-center gap-1 text-xs text-red-400"><Icon name="heart" />{bookmark.sheet._count.likes}</p>
                       )}
                     </div>
                   </Link>
                   <button
                     onClick={() => handleRemoveBookmark(bookmark.sheetId)}
-                    className="text-xs px-3 py-1.5 rounded border border-gray-200 text-gray-400 hover:text-red-400 ml-3 shrink-0">
-                    🔖 해제</button>
+                    className="inline-flex items-center gap-1 text-xs px-3 py-1.5 rounded border border-gray-200 text-gray-400 hover:text-red-400 ml-3 shrink-0">
+                    <Icon name="bookmark" />해제</button>
                 </div>
               ))}
             </div>

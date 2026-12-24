@@ -6,6 +6,7 @@ import VideoEmbed from '@/components/VideoEmbed'
 import { PLAYER_SEEK_EVENT, registerPlayer } from '@/lib/playerBus'
 import { getSheetSectionVideo, getVideoKey, parsePlayableVideo, pauseOtherEmbeds, seekEmbed } from '@/lib/video'
 import type { ReferenceVideo } from '@/types'
+import Icon from '@/components/Icon'
 
 const PINNED_KEY = 'mix-call-editor:player-pinned'
 const PINNED_EVENT = 'mixcall:player-pinned'
@@ -122,7 +123,7 @@ export default function ReferencePlayer({ videos }: { videos: ReferenceVideo[] }
         className={`mb-4 bg-white rounded-xl border border-gray-100 shadow-sm p-3 ${pinned ? 'sticky top-0 z-30' : ''} ${isStuck ? 'shadow-md' : ''}`}
       >
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mb-2">
-          <p className="text-xs font-medium text-gray-400">🎬 참고영상</p>
+          <p className="flex items-center gap-1 text-xs font-medium text-gray-400"><Icon name="film" />참고영상</p>
           {videos.length > 1 && (
             <div className="flex gap-1 overflow-x-auto min-w-0">
               {videos.map((v, i) => (
@@ -147,9 +148,10 @@ export default function ReferencePlayer({ videos }: { videos: ReferenceVideo[] }
             aria-pressed={pinned}
             aria-label="상단 고정"
             onClick={togglePinned}
-            className={`ml-auto text-xs px-2 py-1 rounded-full border border-gray-200 text-gray-500 hover:bg-gray-50 ${pinned ? '' : 'opacity-40'}`}
+            className={`ml-auto inline-flex items-center gap-1 text-xs px-2 py-1 rounded-full border transition-colors ${pinned ? 'bg-red-50 border-red-200 text-red-500' : 'border-gray-200 text-gray-500 hover:bg-gray-50'}`}
           >
-            📌 고정
+            <Icon name="pin" outline={!pinned} />
+            고정
           </button>
         </div>
         {parsed ? (

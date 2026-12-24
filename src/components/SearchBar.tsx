@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import { useState, useEffect, useRef } from 'react'
+import Icon from '@/components/Icon'
 
 type Mode = 'all' | 'tag' | 'title'
 
@@ -124,9 +125,10 @@ export default function SearchBar({ defaultValue, defaultMode = 'all', defaultTa
                 #{tag}
                 <button
                   type="button"
+                  aria-label={`${tag} 태그 삭제`}
                   onMouseDown={e => { e.preventDefault(); handleTagRemove(tag) }}
                   className="text-gray-400 hover:text-red-400 transition-colors leading-none"
-                >✕</button>
+                ><Icon name="close" /></button>
               </span>
             ))}
             <input
@@ -165,9 +167,10 @@ export default function SearchBar({ defaultValue, defaultMode = 'all', defaultTa
         </button>
         {hasFilter && (
           <button type="button"
+            aria-label="검색 조건 지우기"
             onClick={() => { setValue(''); setSuggestions([]); setShowSuggestions(false); setSelectedTags([]); router.push('/') }}
             className="px-3 py-2.5 rounded-lg border border-gray-200 text-gray-400 text-sm hover:text-gray-600 transition-colors shrink-0">
-            ✕
+            <Icon name="close" />
           </button>
         )}
       </form>

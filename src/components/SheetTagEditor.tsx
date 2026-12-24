@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from 'react'
 import { supabase } from '@/lib/supabase'
 import Link from 'next/link'
 import type { User } from '@supabase/supabase-js'
+import Icon from '@/components/Icon'
 
 interface Props {
   sheetId: string
@@ -82,9 +83,9 @@ export default function SheetTagEditor({ sheetId, initialTags, ownerId }: Props)
               #{tag}
             </Link>
             {isOwner && (
-              <button onClick={() => removeTag(tag)}
+              <button onClick={() => removeTag(tag)} aria-label={`${tag} 태그 삭제`}
                 className="text-gray-300 hover:text-red-400 transition-colors leading-none">
-                ✕
+                <Icon name="close" />
               </button>
             )}
           </span>

@@ -3,6 +3,8 @@
 import { useState } from 'react';
 import { useShortVideoUrl } from '@/lib/useShortVideoUrl';
 import ShortUrlHint from './ShortUrlHint';
+import Icon from '@/components/Icon';
+import VideoTypeBadge from './VideoTypeBadge';
 
 interface VideoLinkInputProps {
   value?: string;
@@ -74,19 +76,7 @@ export default function VideoLinkInput({ value = '', onChange, placeholder }: Vi
     <div className="mt-2">
       <div className="flex items-center gap-2">
         {/* 타입 배지 */}
-        <span className={`text-xs px-1.5 py-0.5 rounded shrink-0 ${
-          urlType === 'youtube'
-            ? 'bg-red-950/50 text-red-400 border border-red-900/50'
-            : urlType === 'tiktok'
-            ? 'bg-gray-900 text-white border border-gray-900'
-            : urlType === 'twitter'
-            ? 'bg-sky-950/50 text-sky-400 border border-sky-900/50'
-            : urlType === 'other'
-            ? 'bg-gray-800 text-gray-400 border border-gray-700'
-            : 'bg-gray-800/50 text-gray-600 border border-gray-800'
-        }`}>
-          {urlType === 'youtube' ? '▶ YT' : urlType === 'tiktok' ? '♪ TikTok' : urlType === 'twitter' ? '✕ X' : '🔗'}
-        </span>
+        <VideoTypeBadge type={urlType} />
 
         {/* 입력 */}
         <input
@@ -106,7 +96,7 @@ export default function VideoLinkInput({ value = '', onChange, placeholder }: Vi
           className="text-gray-600 hover:text-gray-400 text-xs shrink-0 transition-colors"
           aria-label="링크 삭제"
         >
-          ✕
+          <Icon name="close" />
         </button>
       </div>
       <ShortUrlHint status={shortUrlStatus} />

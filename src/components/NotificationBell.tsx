@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import Link from 'next/link'
 import { useNotifications, type NotificationItem, type NotificationList } from '@/lib/useNotifications'
+import Icon from '@/components/Icon'
 
 const formatDate = (d: string) =>
   new Date(d).toLocaleDateString('ko-KR', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
@@ -91,7 +92,7 @@ export default function NotificationBell() {
         aria-expanded={open}
         className="relative w-9 h-9 flex items-center justify-center rounded-lg border border-gray-200 text-base hover:border-gray-400 transition-colors"
       >
-        <span aria-hidden="true">🔔</span>
+        <Icon name="bell" />
         {unreadCount > 0 && (
           <span aria-hidden="true"
             className="absolute -top-1.5 -right-1.5 min-w-5 h-5 px-1 flex items-center justify-center rounded-full bg-red-600 text-white text-[11px] font-bold leading-none">

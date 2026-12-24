@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { supabase } from '@/lib/supabase'
 import type { User } from '@supabase/supabase-js'
+import Icon from '@/components/Icon'
 
 interface Comment {
   id: string
@@ -127,7 +128,10 @@ export default function Comments({ sheetId }: { sheetId: string }) {
 
   return (
     <div ref={rootRef} id="comments" className="mt-8 scroll-mt-4">
-      <h3 className="font-bold text-gray-700 mb-4">💬 댓글 {totalCount > 0 ? `${totalCount}개` : ''}</h3>
+      <h3 className="flex items-center gap-1 font-bold text-gray-700 mb-4">
+        <Icon name="comment" />
+        <span>댓글 {totalCount > 0 ? `${totalCount}개` : ''}</span>
+      </h3>
 
       {/* 댓글 목록 */}
       <div className="flex flex-col gap-4 mb-6">

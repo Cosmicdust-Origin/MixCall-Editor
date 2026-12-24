@@ -14,7 +14,7 @@ export async function generateMetadata({ params }: { params: Promise<{ code: str
 
   const title = `#${tag.name} 콜/믹스 표 | 믹스콜 에디터`
   const description = `#${tag.name} 태그가 달린 콜/믹스 표 모음`
-  const image = `${SITE_URL}/api/og?title=${encodeURIComponent(`#${tag.name}`)}&subtitle=${encodeURIComponent('📋 콜/믹스 표 모음')}`
+  const image = `${SITE_URL}/api/og?title=${encodeURIComponent(`#${tag.name}`)}&subtitle=${encodeURIComponent('콜/믹스 표 모음')}`
 
   return {
     title,

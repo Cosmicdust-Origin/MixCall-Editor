@@ -3,6 +3,7 @@
 import { useMemo } from 'react';
 import EmbedIframe from '@/components/EmbedIframe';
 import { getVideoKey, parsePlayableVideo, type PlayableVideo } from '@/lib/video';
+import Icon from '@/components/Icon';
 
 interface VideoEmbedProps {
   url: string;
@@ -38,7 +39,7 @@ export default function VideoEmbed({ url, label, compact = false }: VideoEmbedPr
       <div className={compact ? 'mt-2' : 'mt-3'}>
         {label && (
           <p className="text-xs text-gray-400 mb-1 flex items-center gap-1">
-            <span>🎬</span>
+            <Icon name="film" />
             <span>{label}</span>
           </p>
         )}
@@ -75,7 +76,7 @@ export default function VideoEmbed({ url, label, compact = false }: VideoEmbedPr
       <div className={compact ? 'mt-2' : 'mt-3'}>
         {label && (
           <p className="text-xs text-gray-400 mb-1 flex items-center gap-1">
-            <span>🔗</span>
+            <Icon name="link" />
             <span>{label}</span>
           </p>
         )}
@@ -97,7 +98,10 @@ export default function VideoEmbed({ url, label, compact = false }: VideoEmbedPr
   return (
     <div className={compact ? 'mt-2' : 'mt-3'}>
       {label && (
-        <p className="text-xs text-gray-400 mb-1">🔗 {label}</p>
+        <p className="text-xs text-gray-400 mb-1 flex items-center gap-1">
+          <Icon name="link" />
+          <span>{label}</span>
+        </p>
       )}
       <a
         href={url}

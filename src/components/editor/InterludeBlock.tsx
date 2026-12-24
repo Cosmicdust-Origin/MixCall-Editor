@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { InterludeBlock } from '@/types'
+import Icon from '@/components/Icon'
 import {
   ALL_SECTION_LABELS,
   QUICK_SECTION_LABELS,
@@ -90,9 +91,10 @@ export default function InterludeBlockComp({ block, onChange, ...wrapperProps }:
             <button
               type="button"
               onClick={() => setShowAll(value => !value)}
-              className="text-xs text-gray-400 hover:text-gray-600 px-1"
+              className="inline-flex items-center gap-0.5 text-xs text-gray-500 hover:text-gray-700 px-1"
             >
-              {expanded ? '접기 ▴' : '더보기 ▾'}
+              {expanded ? '접기' : '더보기'}
+              <Icon name={expanded ? 'caretUp' : 'caretDown'} />
             </button>
             <input
               value={ALL_SECTION_LABELS.includes(block.label) ? '' : block.label}
@@ -109,7 +111,7 @@ export default function InterludeBlockComp({ block, onChange, ...wrapperProps }:
               onKeyDown={event => {
                 if (event.key === 'Enter') event.currentTarget.blur()
               }}
-              placeholder={labelTime !== null ? formatTime(labelTime) : '⏱ 0:00'}
+              placeholder={labelTime !== null ? formatTime(labelTime) : '0:00'}
               title={labelTime !== null ? '라벨에서 읽은 시각' : undefined}
               aria-label="구간 시작 시각"
               className={`text-xs px-2 py-1 rounded-full border w-16 bg-white outline-none placeholder:text-blue-200 ${

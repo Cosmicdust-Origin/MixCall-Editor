@@ -2,6 +2,7 @@
 
 import { PerformanceBlock, PerformanceType } from '@/types'
 import BlockWrapper from './BlockWrapper'
+import Icon, { IconName } from '@/components/Icon'
 
 interface Props {
   block: PerformanceBlock
@@ -25,14 +26,14 @@ interface Props {
 
 const PERFORMANCE_TYPES: PerformanceType[] = ['오타게', '후리코피', '모슁', '원진', '투스텝', 'DnB', '기타']
 
-const TYPE_EMOJI: Record<PerformanceType, string> = {
-  '오타게': '🤸',
-  '후리코피': '💃',
-  '모슁': '🌊',
-  '원진': '⭕',
-  '투스텝': '👣',
-  'DnB': '🥁',
-  '기타': '✏️',
+const TYPE_ICON: Record<PerformanceType, IconName> = {
+  '오타게': 'otage',
+  '후리코피': 'furicopy',
+  '모슁': 'mosh',
+  '원진': 'circle',
+  '투스텝': 'twostep',
+  'DnB': 'dnb',
+  '기타': 'etc',
 }
 
 export default function PerformanceBlockComp({ block, onChange, ...wrapperProps }: Props) {
@@ -45,12 +46,12 @@ export default function PerformanceBlockComp({ block, onChange, ...wrapperProps 
           <span className="text-xs font-semibold text-gray-400 shrink-0">종류:</span>
           {PERFORMANCE_TYPES.map(t => (
             <button key={t} onClick={() => onChange({ ...block, performanceType: t })}
-              className={`text-xs px-2.5 py-1 rounded-full border transition-colors ${
+              className={`inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-full border transition-colors ${
                 block.performanceType === t
                   ? 'bg-purple-500 border-purple-500 text-white'
                   : 'border-purple-200 text-purple-400 hover:bg-purple-50'
               }`}>
-              {TYPE_EMOJI[t]} {t}
+              <Icon name={TYPE_ICON[t]} inherit={block.performanceType === t} />{t}
             </button>
           ))}
         </div>

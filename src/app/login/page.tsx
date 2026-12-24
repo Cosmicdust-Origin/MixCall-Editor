@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import { useRouter } from 'next/navigation'
+import Icon from '@/components/Icon'
 
 export default function LoginPage() {
   const router = useRouter()
@@ -34,7 +35,7 @@ export default function LoginPage() {
     <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
       <div className="w-full max-w-sm bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
         <div className="mb-8 text-center">
-          <span className="text-2xl">📣</span>
+          <span className="text-2xl"><Icon name="megaphone" /></span>
           <h1 className="text-xl font-black text-gray-900 mt-2">믹스콜 에디터</h1>
           <p className="text-sm text-gray-400 mt-1">
             {isSignUp ? '계정을 만들어요' : '로그인해서 시작해요'}
@@ -73,7 +74,7 @@ export default function LoginPage() {
             onClick={() => { setIsSignUp(!isSignUp); setError(''); setMessage('') }}
             className="text-xs text-gray-400 hover:text-gray-600 transition-colors text-center"
           >
-            {isSignUp ? '이미 계정이 있어요 → 로그인' : '계정이 없어요 → 회원가입'}
+            {isSignUp ? <>이미 계정이 있어요 <Icon name="right" /> 로그인</> : <>계정이 없어요 <Icon name="right" /> 회원가입</>}
           </button>
         </div>
       </div>

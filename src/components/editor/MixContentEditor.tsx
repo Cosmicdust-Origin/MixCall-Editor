@@ -4,6 +4,7 @@ import { useRef, useState } from 'react'
 import { MixAlternative, MixPreset } from '@/types'
 import { MIX_DB, getNextTokens, getSuggestions } from '@/lib/mixDb'
 import { useAdvancedEditor } from './EditorModeContext'
+import Icon from '@/components/Icon'
 
 interface MixContentValue {
   text?: string
@@ -265,7 +266,7 @@ export default function MixContentEditor({ value, onChange, accent = 'red' }: Pr
                 className="text-xs text-gray-300 hover:text-red-400 mt-2.5 shrink-0 transition-colors"
                 aria-label="대체 구호 삭제"
               >
-                ✕
+                <Icon name="close" />
               </button>
             </div>
           ))}

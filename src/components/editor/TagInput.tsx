@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useRef, useEffect } from 'react'
+import Icon from '@/components/Icon'
 
 interface TagSuggestion {
   id: string
@@ -59,7 +60,7 @@ export default function TagInput({ tags, onChange }: Props) {
 
   return (
     <div className="flex flex-col gap-2">
-      <span className="text-xs font-medium text-gray-400">🏷️ 태그</span>
+      <span className="flex items-center gap-1 text-xs font-medium text-gray-400"><Icon name="tag" />태그</span>
 
       {/* 태그 칩 + 입력 */}
       <div className="relative flex flex-wrap gap-1.5 items-center bg-white border border-gray-200 rounded-lg px-3 py-2 shadow-sm focus-within:border-gray-400 transition-colors min-h-[40px]">
@@ -67,9 +68,9 @@ export default function TagInput({ tags, onChange }: Props) {
           <span key={tag}
             className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 border border-gray-200">
             #{tag}
-            <button onClick={() => removeTag(tag)}
+            <button onClick={() => removeTag(tag)} aria-label={`${tag} 태그 삭제`}
               className="text-gray-400 hover:text-red-400 transition-colors leading-none">
-              ✕
+              <Icon name="close" />
             </button>
           </span>
         ))}
