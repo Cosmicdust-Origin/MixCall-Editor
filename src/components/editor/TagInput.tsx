@@ -100,7 +100,7 @@ export default function TagInput({ tags, onChange }: Props) {
           </div>
         )}
       </div>
-      <p className="text-xs text-gray-300">쉼표 또는 Enter로 추가 · 기존 태그 자동완성 지원</p>
+      <p className="text-xs text-gray-300">쉼표 또는 Enter로 추가, 기존 태그 자동완성 지원</p>
     </div>
   )
 }

@@ -947,7 +947,7 @@ export default function EditorPage() {
         {mode === 'edit' && editorMode === 'basic' && autoBasic && !noticeDismissed && (
           <div className="mb-3 flex items-start gap-2 rounded-xl border border-blue-100 bg-blue-50 px-3 py-2 text-xs text-blue-700">
             <p className="flex-1">
-              기본 모드로 열렸어요. 가사줄 믹스·구간 시간 같은 기능은 <button type="button" onClick={() => changeEditorMode('advanced')} className="underline font-medium">고급 모드</button>에서 쓸 수 있어요.
+              기본 모드로 열렸어요. 가사줄 믹스, 구간 시간 같은 기능은 <button type="button" onClick={() => changeEditorMode('advanced')} className="underline font-medium">고급 모드</button>에서 쓸 수 있습니다.
             </p>
             <button type="button" aria-label="안내 닫기" onClick={dismissModeNotice} className="shrink-0 text-blue-400 hover:text-blue-600">✕</button>
           </div>
@@ -983,7 +983,7 @@ export default function EditorPage() {
                       자동 판별</button>
                     <button type="button" aria-pressed={pasteMode === 'pairs'} onClick={() => changePasteMode('pairs')}
                       className={`text-xs px-3 py-1.5 transition-colors whitespace-nowrap ${pasteMode === 'pairs' ? 'bg-gray-800 text-white' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'}`}>
-                      2줄씩 (원문·발음)</button>
+                      2줄씩 (원문, 발음)</button>
                   </div>
                 </div>
                 <p className="text-xs text-gray-400">
@@ -1013,7 +1013,7 @@ export default function EditorPage() {
             </div>
             {editorMode === 'basic' && (
               <p className="text-xs text-gray-400 text-center mt-3">
-                가사줄 믹스, 구간 시간·설명, 블록 복제·합치기 같은 기능은 <button type="button" onClick={() => changeEditorMode('advanced')} className="underline hover:text-gray-600">고급 모드</button>에서 쓸 수 있어요.
+                가사줄 믹스, 구간 시간과 설명, 블록 복제와 합치기 같은 기능은 <button type="button" onClick={() => changeEditorMode('advanced')} className="underline hover:text-gray-600">고급 모드</button>에서 쓸 수 있습니다.
               </p>
             )}
           </EditorModeProvider>

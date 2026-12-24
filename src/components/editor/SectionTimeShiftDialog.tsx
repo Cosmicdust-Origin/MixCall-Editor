@@ -46,7 +46,7 @@ export default function SectionTimeShiftDialog({ mode, suggested, count, fromLab
           {fromLabel > 0 && (
             <p className="text-xs text-gray-400">라벨 글자에 적힌 시각(예: &quot;간주2 (2:48~)&quot;)은 바뀌지 않아요. 옮긴 시각은 시간 칸에 저장됩니다.</p>
           )}
-          <p className="text-xs text-gray-400">블록에 따로 YouTube·TikTok 링크가 있는 구간은 옮기지 않아요.</p>
+          <p className="text-xs text-gray-400">블록에 따로 YouTube나 TikTok 링크가 있는 구간은 옮기지 않아요.</p>
         </div>
         <div className="flex gap-2 justify-end mt-5">
           <button
