@@ -23,6 +23,8 @@ import { KeyIcon } from '@phosphor-icons/react/dist/ssr/Key'
 import { LinkIcon } from '@phosphor-icons/react/dist/ssr/Link'
 import { LockSimpleIcon } from '@phosphor-icons/react/dist/ssr/LockSimple'
 import { MegaphoneIcon } from '@phosphor-icons/react/dist/ssr/Megaphone'
+import { MicrophoneStageIcon } from '@phosphor-icons/react/dist/ssr/MicrophoneStage'
+import { MusicNoteIcon } from '@phosphor-icons/react/dist/ssr/MusicNote'
 import { NotePencilIcon } from '@phosphor-icons/react/dist/ssr/NotePencil'
 import { PencilSimpleIcon } from '@phosphor-icons/react/dist/ssr/PencilSimple'
 import { PersonArmsSpreadIcon } from '@phosphor-icons/react/dist/ssr/PersonArmsSpread'
@@ -69,6 +71,8 @@ const ICONS = {
   note: { component: NotePencilIcon, color: BLUE },
   eye: { component: EyeIcon, color: BLUE },
   timer: { component: TimerIcon, color: BLUE },
+  song: { component: MusicNoteIcon, color: BLUE },
+  artist: { component: MicrophoneStageIcon, color: PURPLE },
   film: { component: FilmSlateIcon, color: PURPLE },
   globe: { component: GlobeHemisphereWestIcon, color: GREEN },
   check: { component: CheckIcon, color: GREEN, weight: 'bold' },

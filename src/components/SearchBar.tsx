@@ -2,13 +2,14 @@
 
 import { useRouter } from 'next/navigation'
 import { useState, useEffect, useRef } from 'react'
-import Icon from '@/components/Icon'
+import Icon, { type IconName } from '@/components/Icon'
 import type { SearchMode as Mode } from '@/lib/sheetSearch'
+import type { SearchSuggestion, SuggestionType } from '@/lib/searchSuggestions'
 
-interface TagSuggestion {
-  id: string
-  name: string
-  _count: { callSheets: number }
+const SUGGESTION_LABELS: Record<SuggestionType, { icon: IconName; label: string }> = {
+  tag: { icon: 'tag', label: '태그' },
+  artist: { icon: 'artist', label: '아티스트' },
+  title: { icon: 'song', label: '곡명' },
 }
 
 interface Props {
@@ -22,7 +23,7 @@ export default function SearchBar({ defaultValue, defaultMode = 'all', defaultTa
   const [value, setValue] = useState(defaultValue || '')
   const [mode, setMode] = useState<Mode>(defaultMode)
   const [selectedTags, setSelectedTags] = useState<string[]>(defaultTags)
-  const [suggestions, setSuggestions] = useState<TagSuggestion[]>([])
+  const [suggestions, setSuggestions] = useState<SearchSuggestion[]>([])
   const [showSuggestions, setShowSuggestions] = useState(false)
   const [typing, setTyping] = useState(false) // 입력 중일 때만 추천을 띄운다 (검색 직후에는 띄우지 않음)
   const containerRef = useRef<HTMLDivElement>(null)
@@ -38,21 +39,22 @@ export default function SearchBar({ defaultValue, defaultMode = 'all', defaultTa
     return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [])
 
-  // 태그 자동완성
+  // 추천 단어
   useEffect(() => {
-    if (!typing || mode !== 'tag' || value.trim().length === 0) return
+    if (!typing || value.trim().length === 0) return
     let cancelled = false
     const timer = setTimeout(async () => {
       try {
-        const res = await fetch(`/api/tags?q=${encodeURIComponent(value.trim())}`)
-        const data = await res.json()
+        const res = await fetch(`/api/search-suggestions?${new URLSearchParams({ q: value.trim(), mode })}`)
+        if (!res.ok) throw new Error('추천을 불러오지 못했습니다.')
+        const data: SearchSuggestion[] = await res.json()
         if (cancelled) return
         // 이미 선택된 태그는 드롭다운에서 제외
-        const filtered = data.filter((t: TagSuggestion) => !selectedTags.includes(t.name))
+        const filtered = data.filter(s => s.type !== 'tag' || !selectedTags.includes(s.name))
         setSuggestions(filtered)
         setShowSuggestions(filtered.length > 0)
       } catch {
-        if (!cancelled) setSuggestions([])
+        if (!cancelled) { setSuggestions([]); setShowSuggestions(false) }
       }
     }, 200)
     return () => { cancelled = true; clearTimeout(timer) }
@@ -67,13 +69,19 @@ export default function SearchBar({ defaultValue, defaultMode = 'all', defaultTa
     router.push(qs ? `/?${qs}` : '/')
   }
 
-  const handleTagSelect = (tagName: string) => {
-    const next = [...selectedTags, tagName]
-    setSelectedTags(next)
-    setValue('')
+  const handleSelect = ({ type, name }: SearchSuggestion) => {
+    setTyping(false)
     setSuggestions([])
     setShowSuggestions(false)
-    navigate('', 'tag', next)
+    if (type === 'tag') {
+      const next = mode === 'tag' ? [...selectedTags, name] : [name]
+      setSelectedTags(next)
+      setValue('')
+      navigate('', 'tag', next)
+    } else {
+      setValue(name)
+      navigate(name, 'title')
+    }
   }
 
   const handleTagRemove = (tagName: string) => {
@@ -108,8 +116,8 @@ export default function SearchBar({ defaultValue, defaultMode = 'all', defaultTa
 
   return (
     <div className="mb-4" ref={containerRef}>
-      <form onSubmit={handleSearch} className="flex gap-2">
-        <div className="flex-1 relative">
+      <form onSubmit={handleSearch} className="relative flex gap-2">
+        <div className="flex-1 min-w-0">
           {/* 태그 모드: 선택된 태그 칩 + 입력창 */}
           <div className={`flex flex-wrap items-center gap-1.5 bg-white border rounded-lg px-3 shadow-sm transition-colors ${showSuggestions ? 'border-gray-400' : 'border-gray-200'} ${mode === 'tag' && selectedTags.length > 0 ? 'py-1.5' : 'py-0'}`}>
             {mode === 'tag' && selectedTags.map(tag => (
@@ -130,24 +138,30 @@ export default function SearchBar({ defaultValue, defaultMode = 'all', defaultTa
                 setTyping(true)
                 if (e.target.value.trim().length === 0) { setSuggestions([]); setShowSuggestions(false) }
               }}
-              onFocus={() => { if (mode === 'tag' && suggestions.length > 0) setShowSuggestions(true) }}
+              onFocus={() => { if (suggestions.length > 0) setShowSuggestions(true) }}
               placeholder={placeholder}
               className={`flex-1 min-w-[120px] text-sm text-gray-800 outline-none bg-transparent placeholder:text-gray-300 ${mode === 'tag' && selectedTags.length > 0 ? 'py-1' : 'py-2.5'}`}
             />
           </div>
 
-          {/* 태그 자동완성 드롭다운 */}
+          {/* 추천 단어. 좁은 화면에서 이름이 덜 잘리도록 검색 줄 전체 폭을 쓴다 */}
           {showSuggestions && (
-            <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-200 rounded-lg shadow-lg z-50 overflow-hidden">
-              {suggestions.map(tag => (
+            <div className="absolute top-full left-0 right-0 mt-1 max-h-[50vh] overflow-y-auto bg-white border border-gray-200 rounded-lg shadow-lg z-50">
+              {suggestions.map(suggestion => (
                 <button
-                  key={tag.id}
+                  key={`${suggestion.type}:${suggestion.name}`}
                   type="button"
-                  onMouseDown={() => handleTagSelect(tag.name)}
-                  className="w-full text-left px-4 py-2.5 text-sm hover:bg-gray-50 flex items-center justify-between transition-colors"
+                  onClick={() => handleSelect(suggestion)}
+                  className="w-full text-left px-3 py-2 text-sm hover:bg-gray-50 flex items-center gap-2 transition-colors"
                 >
-                  <span className="text-gray-700">#{tag.name}</span>
-                  <span className="text-xs text-gray-400">{tag._count.callSheets}개</span>
+                  <span className="flex w-[4.75rem] shrink-0 items-center gap-1 text-xs text-gray-500">
+                    <Icon name={SUGGESTION_LABELS[suggestion.type].icon} />
+                    {SUGGESTION_LABELS[suggestion.type].label}
+                  </span>
+                  <span className="min-w-0 flex-1 truncate text-gray-700">
+                    {suggestion.type === 'tag' && '#'}{suggestion.name}
+                  </span>
+                  <span className="shrink-0 text-xs text-gray-500">{suggestion.count}개</span>
                 </button>
               ))}
             </div>
