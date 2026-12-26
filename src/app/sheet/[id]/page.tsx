@@ -12,16 +12,9 @@ import ReferencePlayer from '@/components/ReferencePlayer'
 import SheetTagEditor from '@/components/SheetTagEditor'
 import SheetEditLink from '@/components/SheetEditLink'
 import SheetBlocks from '@/components/SheetBlocks'
-import { parseSheetView } from '@/lib/sheetSections'
+import { SHEET_VIEW_OPTIONS, parseSheetView } from '@/lib/sheetSections'
 import { getDevProductionSheet } from '@/lib/devProductionSnapshot'
 import Icon from '@/components/Icon'
-
-const VIEW_OPTIONS = [
-  { view: 'full', label: '전체' },
-  { view: 'mix', label: '믹스만' },
-  { view: 'sections', label: '구간만' },
-  { view: 'side', label: '나란히' },
-] as const
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params
@@ -157,14 +150,14 @@ export default async function SheetPage({ params, searchParams }: {
         {/* 보기 전환 */}
         <div className="flex justify-end mb-2">
           <div className="flex rounded-lg border border-gray-200 overflow-hidden bg-white">
-            {VIEW_OPTIONS.map(opt => (
+            {SHEET_VIEW_OPTIONS.map(opt => (
               <Link
                 key={opt.view}
                 href={opt.view === 'full' ? `/sheet/${id}` : `/sheet/${id}?view=${opt.view}`}
                 replace
                 scroll={false}
                 aria-current={view === opt.view ? 'page' : undefined}
-                className={`text-xs px-3 py-1.5 transition-colors whitespace-nowrap ${
+                className={`text-xs px-2.5 sm:px-3 py-1.5 transition-colors whitespace-nowrap ${
                   view === opt.view ? 'bg-gray-800 text-white' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'
                 }`}
               >

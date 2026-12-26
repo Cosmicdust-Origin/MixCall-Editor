@@ -1,6 +1,8 @@
 import { Block, InterludeBlock, ReferenceVideo } from '@/types'
 import BlockNote from '@/components/BlockNote'
 import SectionLabel from '@/components/SectionLabel'
+import LyricText from '@/components/LyricText'
+import SheetLyrics from '@/components/SheetLyrics'
 import SheetSideBySide from '@/components/SheetSideBySide'
 import SheetSummary from '@/components/SheetSummary'
 import VideoEmbed from '@/components/VideoEmbed'
@@ -21,6 +23,7 @@ export default function SheetBlocks({ blocks, referenceVideos, view = 'full' }: 
   view?: SheetView
 }) {
   if (view === 'side') return <SheetSideBySide blocks={blocks} referenceVideos={referenceVideos} />
+  if (view === 'lyrics') return <SheetLyrics blocks={blocks} referenceVideos={referenceVideos} />
   if (view !== 'full') return <SheetSummary blocks={blocks} referenceVideos={referenceVideos} view={view} />
 
   // 구간 라벨 탭 시 재생할 콜표 대표 영상
@@ -45,17 +48,7 @@ export default function SheetBlocks({ blocks, referenceVideos, view = 'full' }: 
             if (!(line.jp || line.ko || line.mix)) return null
             return (
               <div key={line.id} className="mb-0.5">
-                {(line.jp || line.ko) && (
-                  <p className="text-gray-900 font-medium text-sm leading-relaxed whitespace-pre-wrap">
-                    {line.jp || line.ko}
-                  </p>
-                )}
-                {line.jp && line.hira && (
-                  <p className="text-gray-400 text-xs leading-relaxed whitespace-pre-wrap">{line.hira}</p>
-                )}
-                {line.jp && line.ko && (
-                  <p className="text-blue-500 text-xs font-medium leading-relaxed whitespace-pre-wrap">{line.ko}</p>
-                )}
+                <LyricText line={line} />
                 {line.mix && (
                   <p className="text-red-600 font-bold text-xs leading-relaxed whitespace-pre-wrap">{line.mix}</p>
                 )}

@@ -10,7 +10,7 @@ import QuickInsertBar from '@/components/editor/QuickInsertBar'
 import { EditorModeProvider } from '@/components/editor/EditorModeContext'
 import VideoEmbed from '@/components/VideoEmbed'
 import SheetBlocks from '@/components/SheetBlocks'
-import { SheetView } from '@/lib/sheetSections'
+import { SHEET_VIEW_OPTIONS, SheetView } from '@/lib/sheetSections'
 import { getBlockNote } from '@/lib/blockNote'
 import { EDITOR_MODE_KEY, EditorMode, documentUsesAdvanced } from '@/lib/editorMode'
 import { getSheetSectionVideo } from '@/lib/video'
@@ -1033,13 +1033,6 @@ export default function EditorPage() {
   )
 }
 
-const VIEW_OPTIONS: { view: SheetView; label: string }[] = [
-  { view: 'full', label: '전체' },
-  { view: 'mix', label: '믹스만' },
-  { view: 'sections', label: '구간만' },
-  { view: 'side', label: '나란히' },
-]
-
 function Preview({ blocks, artistName, songTitle, language, referenceVideos, tags }: {
   blocks: Block[], artistName: string, songTitle: string, language: Language, referenceVideos: ReferenceVideo[], tags: string[]
 }) {
@@ -1113,13 +1106,13 @@ function Preview({ blocks, artistName, songTitle, language, referenceVideos, tag
 
       <div className="flex justify-end mb-2">
         <div className="flex rounded-lg border border-gray-200 overflow-hidden bg-white">
-          {VIEW_OPTIONS.map(opt => (
+          {SHEET_VIEW_OPTIONS.map(opt => (
             <button
               key={opt.view}
               type="button"
               onClick={() => setView(opt.view)}
               aria-pressed={view === opt.view}
-              className={`text-xs px-3 py-1.5 transition-colors whitespace-nowrap ${
+              className={`text-xs px-2.5 sm:px-3 py-1.5 transition-colors whitespace-nowrap ${
                 view === opt.view ? 'bg-gray-800 text-white' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'
               }`}
             >
