@@ -5,9 +5,9 @@ import { trimBlankLyricLines } from '@/lib/lyricLines'
 export const SHEET_VIEW_OPTIONS = [
   { view: 'full', label: '전체' },
   { view: 'mix', label: '믹스만' },
-  { view: 'lyrics', label: '가사만' },
   { view: 'sections', label: '구간만' },
   { view: 'side', label: '나란히' },
+  { view: 'lyrics', label: '가사만' },
 ] as const
 
 export type SheetView = (typeof SHEET_VIEW_OPTIONS)[number]['view']
