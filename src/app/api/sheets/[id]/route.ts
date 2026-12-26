@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { getUserIdFromRequest } from '@/lib/supabaseServer'
+import { cleanTagNames } from '@/lib/tagName'
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -31,7 +32,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   }
 
   const body = await req.json()
-  const tagNames: string[] | undefined = body.tags
+  const tagNames = body.tags ? cleanTagNames(body.tags) : undefined
 
   const updated = await prisma.callSheet.update({
     where: { id },

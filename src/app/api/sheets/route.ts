@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { getUserIdFromRequest } from '@/lib/supabaseServer'
+import { cleanTagNames } from '@/lib/tagName'
 
 export async function GET(req: NextRequest) {
   const userId = await getUserIdFromRequest(req)
@@ -34,7 +35,7 @@ export async function POST(req: NextRequest) {
     })
 
     const body = await req.json()
-    const tagNames: string[] = body.tags ?? []
+    const tagNames = cleanTagNames(body.tags ?? [])
 
     const sheet = await prisma.callSheet.create({
       data: {

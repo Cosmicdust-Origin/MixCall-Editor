@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { getUserIdFromRequest } from '@/lib/supabaseServer'
+import { cleanTagName } from '@/lib/tagName'
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -10,13 +11,14 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   const sheet = await prisma.callSheet.findUnique({ where: { id } })
   if (!sheet || !sheet.isPublic) return NextResponse.json({ error: '없음' }, { status: 404 })
 
-  const { name } = await req.json()
-  if (!name?.trim()) return NextResponse.json({ error: '태그명 필요' }, { status: 400 })
+  const { name: rawName } = await req.json()
+  const name = cleanTagName(rawName ?? '')
+  if (!name) return NextResponse.json({ error: '태그명 필요' }, { status: 400 })
 
   const tag = await prisma.tag.upsert({
-    where: { name: name.trim() },
+    where: { name },
     update: {},
-    create: { name: name.trim() },
+    create: { name },
   })
 
   await prisma.callSheetTag.upsert({

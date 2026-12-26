@@ -1,3 +1,4 @@
+import type { Prisma } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
 import Link from 'next/link'
 import AuthButton from '@/components/AuthButton'
@@ -8,9 +9,21 @@ import Pagination from '@/components/Pagination'
 import ShareButton from '@/components/ShareButton'
 import { getDevProductionSnapshot } from '@/lib/devProductionSnapshot'
 import Icon from '@/components/Icon'
-import { SearchMode, buildSearchConditions, matchesSearch, parseSearchMode } from '@/lib/sheetSearch'
+import { SearchMode, buildSearchConditions, getChoseongQuery, matchesSearch, parseSearchMode } from '@/lib/sheetSearch'
 
 const PAGE_SIZE = 20
+
+// 초성이 든 검색: 카드 글자만 가볍게 읽어 서버에서 거르고, 맞는 콜표 id를 최신순으로 돌려준다
+async function findIdsByChoseong(where: Prisma.CallSheetWhereInput, choseongQuery: string, mode: SearchMode) {
+  const candidates = await prisma.callSheet.findMany({
+    where,
+    orderBy: { updatedAt: 'desc' },
+    select: { id: true, artistName: true, songTitle: true, tags: { select: { tag: { select: { name: true } } } } },
+  })
+  return candidates
+    .filter(sheet => matchesSearch({ ...sheet, tags: sheet.tags.map(item => item.tag.name) }, choseongQuery, mode))
+    .map(sheet => sheet.id)
+}
 
 async function getPublicSheets(query: string | undefined, tags: string[], mode: SearchMode, page: number) {
   const snapshot = await getDevProductionSnapshot()
@@ -47,11 +60,13 @@ async function getPublicSheets(query: string | undefined, tags: string[], mode: 
         })),
       ],
     }
-    const total = await prisma.callSheet.count({ where })
+    const choseongQuery = getChoseongQuery(query)
+    const matchedIds = choseongQuery ? await findIdsByChoseong(where, choseongQuery, mode) : null
+    const total = matchedIds ? matchedIds.length : await prisma.callSheet.count({ where })
     // 요청한 페이지가 범위를 넘으면 마지막 페이지로 보정
     const effectivePage = Math.min(page, Math.max(1, Math.ceil(total / PAGE_SIZE)))
     const sheets = await prisma.callSheet.findMany({
-      where,
+      where: matchedIds ? { ...where, id: { in: matchedIds } } : where,
       orderBy: { updatedAt: 'desc' },
       skip: (effectivePage - 1) * PAGE_SIZE,
       take: PAGE_SIZE,

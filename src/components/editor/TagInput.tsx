@@ -2,6 +2,8 @@
 
 import { useState, useRef, useEffect } from 'react'
 import Icon from '@/components/Icon'
+import { isChoseongOnly } from '@/lib/choseong'
+import { cleanTagName } from '@/lib/tagName'
 
 interface TagSuggestion {
   id: string
@@ -34,7 +36,7 @@ export default function TagInput({ tags, onChange }: Props) {
   }, [input])
 
   const addTag = (name: string) => {
-    const trimmed = name.trim()
+    const trimmed = cleanTagName(name)
     if (!trimmed || tags.includes(trimmed)) { setInput(''); setSuggestions([]); setShowSug(false); return }
     onChange([...tags, trimmed])
     setInput('')
@@ -51,7 +53,7 @@ export default function TagInput({ tags, onChange }: Props) {
     if (e.nativeEvent.isComposing) return  // 한글 IME 조합 중에는 모든 키 무시
     if (e.key === 'Enter' || e.key === ',') {
       e.preventDefault()
-      addTag(input)
+      if (!isChoseongOnly(cleanTagName(input))) addTag(input) // 초성은 추천에서 고를 때만 쓴다
     }
     if (e.key === 'Backspace' && !input && tags.length > 0) {
       removeTag(tags[tags.length - 1])

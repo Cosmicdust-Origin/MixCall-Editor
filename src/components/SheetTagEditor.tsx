@@ -5,6 +5,8 @@ import { supabase } from '@/lib/supabase'
 import Link from 'next/link'
 import type { User } from '@supabase/supabase-js'
 import Icon from '@/components/Icon'
+import { isChoseongOnly } from '@/lib/choseong'
+import { cleanTagName } from '@/lib/tagName'
 
 interface Props {
   sheetId: string
@@ -46,7 +48,7 @@ export default function SheetTagEditor({ sheetId, initialTags, ownerId }: Props)
   }, [input])
 
   const addTag = async (name: string) => {
-    const trimmed = name.trim()
+    const trimmed = cleanTagName(name)
     if (!trimmed || tags.includes(trimmed) || !accessToken) { setInput(''); setSuggestions([]); setShowSug(false); return }
     const res = await fetch(`/api/sheets/${sheetId}/tags`, {
       method: 'POST',
@@ -100,7 +102,7 @@ export default function SheetTagEditor({ sheetId, initialTags, ownerId }: Props)
                 setInput(e.target.value)
                 if (!e.target.value.trim()) { setSuggestions([]); setShowSug(false) }
               }}
-              onKeyDown={e => { if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); addTag(input) } }}
+              onKeyDown={e => { if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); if (!isChoseongOnly(cleanTagName(input))) addTag(input) } }}
               onBlur={() => setTimeout(() => setShowSug(false), 150)}
               placeholder="+ 태그 추가"
               className="text-xs px-2 py-0.5 rounded-full border border-dashed border-gray-300 text-gray-400 outline-none focus:border-gray-400 placeholder:text-gray-300 w-24 bg-transparent"
