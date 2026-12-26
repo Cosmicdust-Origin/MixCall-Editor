@@ -29,6 +29,7 @@ export async function GET(req: NextRequest) {
           updatedAt: true,
           user: { select: { nickname: true } },
           _count: { select: { likes: true } },
+          tags: { select: { tag: { select: { name: true } } } },
         },
       },
     },

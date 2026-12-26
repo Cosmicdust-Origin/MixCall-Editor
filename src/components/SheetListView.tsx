@@ -58,6 +58,7 @@ async function getPublicSheets(query: string | undefined, tags: string[], mode: 
       // 카드에 쓰는 값만 고른다. 가사(blocks)까지 읽으면 그대로 브라우저로 내려간다
       select: {
         id: true,
+        userId: true,
         artistName: true,
         songTitle: true,
         songLang: true,

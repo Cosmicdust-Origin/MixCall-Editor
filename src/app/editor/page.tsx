@@ -675,6 +675,8 @@ export default function EditorPage() {
       localStorage.removeItem(getDraftKey(nextSavedId))
       setDraftSavedAt(null)
       setSaveMessage('저장되었습니다.')
+      // 뒤로 가기로 콜표나 목록에 돌아갔을 때 고치기 전 화면이 나오지 않게 한다
+      router.refresh()
     } catch (error) {
       console.error(error)
       setSaveMessage(error instanceof Error ? error.message : '저장에 실패했습니다.')
@@ -926,7 +928,14 @@ export default function EditorPage() {
             이 기기에 임시 자동저장
           </label>
           {isDirty && <span className="text-xs text-orange-500 inline-flex items-center gap-1"><Icon name="dot" className="w-2 h-2" />저장하지 않은 변경사항</span>}
-          {!isDirty && baseline && <span className="text-xs text-gray-300">저장된 상태</span>}
+          {!isDirty && baseline && <span className={`text-xs text-gray-300 ${savedId && isPublic ? 'hidden sm:inline' : ''}`}>저장된 상태</span>}
+          {/* 비공개 콜표는 공개 화면이 없어서 저장된 상태가 공개일 때만 보여준다. 좁은 화면에서는 '저장된 상태' 자리에 넣는다 */}
+          {savedId && !isDirty && isPublic && (
+            <button type="button" onClick={() => navigateTo(`/sheet/${savedId}`)}
+              className="inline-flex items-center gap-1 text-xs px-2 py-1 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50">
+              <Icon name="eye" />콜표 보기
+            </button>
+          )}
           {draftSavedAt && (
             <span className="text-xs text-blue-400">
               임시저장 {new Date(draftSavedAt).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })}

@@ -10,7 +10,14 @@ export async function GET(req: NextRequest) {
     where: { userId },
     orderBy: { updatedAt: 'desc' },
     // 마이페이지 목록에 쓰는 값만 고른다. 가사는 에디터가 /api/sheets/[id]로 따로 받는다
-    select: { id: true, isPublic: true, artistName: true, songTitle: true, updatedAt: true },
+    select: {
+      id: true,
+      isPublic: true,
+      artistName: true,
+      songTitle: true,
+      updatedAt: true,
+      tags: { select: { tag: { select: { name: true } } } },
+    },
   })
   return NextResponse.json(sheets)
 }

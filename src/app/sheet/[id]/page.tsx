@@ -10,6 +10,7 @@ import NotificationBell from '@/components/NotificationBell'
 import BookmarkButton from '@/components/BookmarkButton'
 import ReferencePlayer from '@/components/ReferencePlayer'
 import SheetTagEditor from '@/components/SheetTagEditor'
+import SheetEditLink from '@/components/SheetEditLink'
 import SheetBlocks from '@/components/SheetBlocks'
 import { parseSheetView } from '@/lib/sheetSections'
 import { getDevProductionSheet } from '@/lib/devProductionSnapshot'
@@ -114,17 +115,20 @@ export default async function SheetPage({ params, searchParams }: {
       <main className="max-w-2xl mx-auto px-3 sm:px-4 py-6">
         <div className="mb-4">
           {sheet.artistName && <p className="text-gray-400 text-sm">{sheet.artistName}</p>}
-          <div className="flex items-center gap-2">
-            <h2 className="text-gray-900 font-bold text-2xl">{sheet.songTitle || '제목 없음'}</h2>
-            {songLang && (
-              <span className={`text-xs px-1.5 py-0.5 rounded border font-medium ${
-                songLang === 'ko'
-                  ? 'border-blue-200 text-blue-400'
-                  : 'border-red-200 text-red-400'
-              }`}>
-                {songLang === 'ko' ? '한국 곡' : '일본 곡'}
-              </span>
-            )}
+          <div className="flex items-start gap-2">
+            <div className="flex flex-1 min-w-0 items-center gap-2">
+              <h2 className="min-w-0 break-words text-gray-900 font-bold text-2xl">{sheet.songTitle || '제목 없음'}</h2>
+              {songLang && (
+                <span className={`shrink-0 text-xs px-1.5 py-0.5 rounded border font-medium ${
+                  songLang === 'ko'
+                    ? 'border-blue-200 text-blue-400'
+                    : 'border-red-200 text-red-400'
+                }`}>
+                  {songLang === 'ko' ? '한국 곡' : '일본 곡'}
+                </span>
+              )}
+            </div>
+            {!isDevSnapshot && <SheetEditLink sheetId={id} ownerId={sheet.userId} />}
           </div>
           <p className="text-xs text-gray-300 mt-1">
             {new Date(sheet.updatedAt).toLocaleDateString('ko-KR')} 업데이트

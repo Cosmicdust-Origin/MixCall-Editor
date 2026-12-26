@@ -7,9 +7,11 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import type { User } from '@supabase/supabase-js'
 import Icon from '@/components/Icon'
+import SheetEditLink from '@/components/SheetEditLink'
 
 interface SheetCardData {
   id: string
+  userId: string
   artistName: string | null
   songTitle: string | null
   songLang: string | null
@@ -113,20 +115,24 @@ export default function SheetCard({ sheet }: Props) {
         )}
       </Link>
       <div className="flex items-center gap-2 ml-3 shrink-0">
-        {user && (
-          <button
-            onClick={handleBookmark}
-            aria-pressed={bookmarked}
-            aria-label={bookmarked ? undefined : '북마크'}
-            className={`inline-flex items-center justify-center gap-1 min-h-[22px] min-w-[34px] text-xs px-2 py-1 rounded border transition-colors ${
-              bookmarked
-                ? 'bg-red-50 border-red-200 text-red-500'
-                : 'border-gray-200 text-gray-500 hover:border-red-200 hover:text-red-400'
-            }`}>
-            <Icon name="bookmark" outline={!bookmarked} />
-            {bookmarked && '저장됨'}
-          </button>
-        )}
+        {/* 좁은 화면에서는 세로로 쌓아 제목 자리를 지킨다 */}
+        <div className="flex flex-col sm:flex-row items-end sm:items-center gap-1.5 sm:gap-2">
+          <SheetEditLink sheetId={sheet.id} ownerId={sheet.userId} iconOnly />
+          {user && (
+            <button
+              onClick={handleBookmark}
+              aria-pressed={bookmarked}
+              aria-label={bookmarked ? undefined : '북마크'}
+              className={`inline-flex items-center justify-center gap-1 min-h-[22px] min-w-[34px] text-xs px-2 py-1 rounded border transition-colors ${
+                bookmarked
+                  ? 'bg-red-50 border-red-200 text-red-500'
+                  : 'border-gray-200 text-gray-500 hover:border-red-200 hover:text-red-400'
+              }`}>
+              <Icon name="bookmark" outline={!bookmarked} />
+              {bookmarked && '저장됨'}
+            </button>
+          )}
+        </div>
         <span className="text-gray-400 text-sm"><Icon name="right" /></span>
       </div>
     </div>
