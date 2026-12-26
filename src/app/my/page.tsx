@@ -37,12 +37,33 @@ interface MyBookmark {
 
 type Tab = 'my' | 'bookmarks'
 
-const matchesQuery = (sheet: { artistName: string | null; songTitle: string | null; tags: TagItem[] }, query: string) =>
-  matchesSearch({ ...sheet, tags: sheet.tags.map(t => t.tag.name) }, query, 'all')
+interface View {
+  tab: Tab
+  query: string
+  tag: string // 눌러서 고른 태그. 이름이 정확히 같은 것만 보여준다
+}
 
-function TagNames({ tags }: { tags: TagItem[] }) {
+const matchesView = (
+  sheet: { artistName: string | null; songTitle: string | null; tags: TagItem[] },
+  { query, tag }: View,
+) => {
+  const tags = sheet.tags.map(t => t.tag.name)
+  return (!tag || tags.some(name => name.toLowerCase() === tag.toLowerCase()))
+    && matchesSearch({ ...sheet, tags }, query, 'all')
+}
+
+function TagButtons({ tags, onSelect }: { tags: TagItem[]; onSelect: (name: string) => void }) {
   if (tags.length === 0) return null
-  return <p className="text-xs text-gray-400 mt-0.5 break-words">{tags.map(t => `#${t.tag.name}`).join(' ')}</p>
+  return (
+    <div className="flex flex-wrap gap-1 mt-1.5">
+      {tags.map(({ tag }) => (
+        <button key={tag.name} type="button" onClick={() => onSelect(tag.name)}
+          className="max-w-full break-words text-left text-xs px-1.5 py-0.5 rounded-full bg-gray-50 text-gray-500 border border-gray-100 hover:border-gray-300 hover:text-gray-700 transition-colors">
+          #{tag.name}
+        </button>
+      ))}
+    </div>
+  )
 }
 
 export default function MyPage() {
@@ -51,8 +72,8 @@ export default function MyPage() {
   const [bookmarks, setBookmarks] = useState<MyBookmark[]>([])
   const [loading, setLoading] = useState(true)
   const [user, setUser] = useState<User | null>(null)
-  const [tab, setTab] = useState<Tab>('my')
-  const [query, setQuery] = useState('')
+  const [view, setView] = useState<View>({ tab: 'my', query: '', tag: '' })
+  const { tab, query, tag } = view
 
   useEffect(() => {
     supabase.auth.getSession().then(async ({ data: { session } }) => {
@@ -72,26 +93,36 @@ export default function MyPage() {
       setBookmarks(bookmarksData)
       // 편집하고 뒤로 돌아왔을 때 찾던 상태를 되살린다
       const params = new URLSearchParams(window.location.search)
-      setQuery(params.get('q') ?? '')
-      if (params.get('tab') === 'bookmarks') setTab('bookmarks')
+      setView({
+        tab: params.get('tab') === 'bookmarks' ? 'bookmarks' : 'my',
+        query: params.get('q') ?? '',
+        tag: params.get('tag') ?? '',
+      })
       setLoading(false)
     })
   }, [router])
 
   // 찾던 상태를 주소에 남긴다 (화면 이동 없이)
-  const changeView = (nextTab: Tab, nextQuery: string) => {
-    setTab(nextTab)
-    setQuery(nextQuery)
+  const changeView = (changes: Partial<View>) => {
+    const next = { ...view, ...changes }
+    setView(next)
     const params = new URLSearchParams()
-    if (nextTab === 'bookmarks') params.set('tab', nextTab)
-    if (nextQuery.trim()) params.set('q', nextQuery.trim())
+    if (next.tab === 'bookmarks') params.set('tab', next.tab)
+    if (next.query.trim()) params.set('q', next.query.trim())
+    if (next.tag) params.set('tag', next.tag)
     const qs = params.toString()
     window.history.replaceState(null, '', qs ? `/my?${qs}` : '/my')
   }
 
-  const searching = query.trim().length > 0
-  const visibleSheets = sheets.filter(sheet => matchesQuery(sheet, query))
-  const visibleBookmarks = bookmarks.filter(bookmark => matchesQuery(bookmark.sheet, query))
+  // 목록이 짧아지므로 맨 위로 올려 결과를 처음부터 보여준다
+  const selectTag = (name: string) => {
+    changeView({ tag: name })
+    window.scrollTo({ top: 0 })
+  }
+
+  const searching = query.trim().length > 0 || tag !== ''
+  const visibleSheets = sheets.filter(sheet => matchesView(sheet, view))
+  const visibleBookmarks = bookmarks.filter(bookmark => matchesView(bookmark.sheet, view))
   const showSearch = !loading && (tab === 'my' ? sheets.length > 0 : bookmarks.length > 0)
 
   const handleDelete = async (id: string) => {
@@ -140,12 +171,12 @@ export default function MyPage() {
         {/* 탭 */}
         <div className="flex gap-1 mb-4 bg-gray-100 rounded-lg p-1">
           <button
-            onClick={() => changeView('my', query)}
+            onClick={() => changeView({ tab: 'my' })}
             className={`flex-1 text-sm py-1.5 rounded-md transition-colors ${tab === 'my' ? 'bg-white text-gray-800 font-medium shadow-sm' : 'text-gray-500'}`}>
             내 콜표 {sheets.length > 0 && `(${visibleSheets.length})`}
           </button>
           <button
-            onClick={() => changeView('bookmarks', query)}
+            onClick={() => changeView({ tab: 'bookmarks' })}
             className={`flex-1 inline-flex items-center justify-center gap-1 text-sm py-1.5 rounded-md transition-colors ${tab === 'bookmarks' ? 'bg-white text-gray-800 font-medium shadow-sm' : 'text-gray-500'}`}>
             <Icon name="bookmark" />
             <span>북마크 {bookmarks.length > 0 && `(${visibleBookmarks.length})`}</span>
@@ -159,13 +190,13 @@ export default function MyPage() {
               <div className="flex-1 min-w-0 flex items-center bg-white border border-gray-200 rounded-lg shadow-sm focus-within:border-gray-400">
                 <input
                   value={query}
-                  onChange={e => changeView(tab, e.target.value)}
+                  onChange={e => changeView({ query: e.target.value })}
                   aria-label="곡명, 아티스트, 태그로 검색"
                   placeholder="곡명, 아티스트, 태그 검색"
                   className="flex-1 min-w-0 text-sm text-gray-800 px-3 py-2 outline-none bg-transparent placeholder:text-gray-400"
                 />
                 {query && (
-                  <button type="button" aria-label="검색어 지우기" onClick={() => changeView(tab, '')}
+                  <button type="button" aria-label="검색어 지우기" onClick={() => changeView({ query: '' })}
                     className="shrink-0 px-3 py-2 text-sm text-gray-400 hover:text-gray-600"><Icon name="close" /></button>
                 )}
               </div>
@@ -173,6 +204,17 @@ export default function MyPage() {
             {tab === 'my' && <button onClick={() => router.push('/editor')}
               className="shrink-0 text-sm px-4 py-2 rounded-lg bg-gray-900 text-white hover:bg-gray-700 transition-colors">
               + 새 콜표</button>}
+          </div>
+        )}
+
+        {/* 눌러서 고른 태그 */}
+        {showSearch && tag && (
+          <div className="flex mb-3">
+            <button type="button" aria-label={`${tag} 태그 선택 해제`} onClick={() => changeView({ tag: '' })}
+              className="inline-flex max-w-full items-center gap-1.5 text-xs px-3 py-1.5 rounded-full bg-gray-800 text-white hover:bg-gray-700 transition-colors">
+              <span className="min-w-0 truncate">#{tag}</span>
+              <Icon name="close" />
+            </button>
           </div>
         )}
 
@@ -194,22 +236,24 @@ export default function MyPage() {
               {visibleSheets.map(sheet => (
                 <div key={sheet.id}
                   className="bg-white rounded-xl border border-gray-100 shadow-sm p-4 flex items-center justify-between">
-                  {/* 비공개 콜표는 공개 화면이 없어서 에디터로 연다 */}
-                  <Link href={sheet.isPublic ? `/sheet/${sheet.id}` : `/editor?id=${sheet.id}`} className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span className={`inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full ${sheet.isPublic ? 'bg-green-50 text-green-600' : 'bg-gray-100 text-gray-400'}`}>
-                        {sheet.isPublic ? <><Icon name="globe" />공개</> : <><Icon name="lock" />비공개</>}
-                      </span>
-                    </div>
-                    {sheet.artistName && <p className="text-xs text-gray-400 mt-1 truncate">{sheet.artistName}</p>}
-                    <p className={`font-medium text-gray-800 truncate ${sheet.artistName ? '' : 'mt-1'}`}>
-                      {sheet.songTitle || '제목 없음'}
-                    </p>
-                    <p className="text-xs text-gray-400 mt-0.5">
-                      {new Date(sheet.updatedAt).toLocaleDateString('ko-KR')}
-                    </p>
-                    <TagNames tags={sheet.tags} />
-                  </Link>
+                  <div className="flex-1 min-w-0">
+                    {/* 비공개 콜표는 공개 화면이 없어서 에디터로 연다 */}
+                    <Link href={sheet.isPublic ? `/sheet/${sheet.id}` : `/editor?id=${sheet.id}`} className="block">
+                      <div className="flex items-center gap-2">
+                        <span className={`inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full ${sheet.isPublic ? 'bg-green-50 text-green-600' : 'bg-gray-100 text-gray-400'}`}>
+                          {sheet.isPublic ? <><Icon name="globe" />공개</> : <><Icon name="lock" />비공개</>}
+                        </span>
+                      </div>
+                      {sheet.artistName && <p className="text-xs text-gray-400 mt-1 truncate">{sheet.artistName}</p>}
+                      <p className={`font-medium text-gray-800 truncate ${sheet.artistName ? '' : 'mt-1'}`}>
+                        {sheet.songTitle || '제목 없음'}
+                      </p>
+                      <p className="text-xs text-gray-400 mt-0.5">
+                        {new Date(sheet.updatedAt).toLocaleDateString('ko-KR')}
+                      </p>
+                    </Link>
+                    <TagButtons tags={sheet.tags} onSelect={selectTag} />
+                  </div>
                   <div className="flex gap-2 ml-3 shrink-0">
                     <button onClick={() => router.push(`/editor?id=${sheet.id}`)}
                       className="text-xs px-3 py-1.5 rounded border border-gray-200 text-gray-500 hover:text-gray-700">
@@ -233,26 +277,28 @@ export default function MyPage() {
               {visibleBookmarks.map(bookmark => (
                 <div key={bookmark.id}
                   className="bg-white rounded-xl border border-gray-100 shadow-sm p-4 flex items-center justify-between">
-                  <Link href={`/sheet/${bookmark.sheetId}`} className="flex-1 min-w-0">
-                    {bookmark.sheet.artistName && (
-                      <p className="text-xs text-gray-400">{bookmark.sheet.artistName}</p>
-                    )}
-                    <p className="font-medium text-gray-800 truncate">
-                      {bookmark.sheet.songTitle || '제목 없음'}
-                    </p>
-                    <div className="flex items-center gap-2 mt-0.5">
-                      <p className="text-xs text-gray-300">
-                        {new Date(bookmark.sheet.updatedAt).toLocaleDateString('ko-KR')}
+                  <div className="flex-1 min-w-0">
+                    <Link href={`/sheet/${bookmark.sheetId}`} className="block">
+                      {bookmark.sheet.artistName && (
+                        <p className="text-xs text-gray-400">{bookmark.sheet.artistName}</p>
+                      )}
+                      <p className="font-medium text-gray-800 truncate">
+                        {bookmark.sheet.songTitle || '제목 없음'}
                       </p>
-                      {bookmark.sheet.user?.nickname && (
-                        <p className="text-xs text-gray-400">by {bookmark.sheet.user.nickname}</p>
-                      )}
-                      {bookmark.sheet._count.likes > 0 && (
-                        <p className="flex items-center gap-1 text-xs text-red-400"><Icon name="heart" />{bookmark.sheet._count.likes}</p>
-                      )}
-                    </div>
-                    <TagNames tags={bookmark.sheet.tags} />
-                  </Link>
+                      <div className="flex items-center gap-2 mt-0.5">
+                        <p className="text-xs text-gray-300">
+                          {new Date(bookmark.sheet.updatedAt).toLocaleDateString('ko-KR')}
+                        </p>
+                        {bookmark.sheet.user?.nickname && (
+                          <p className="text-xs text-gray-400">by {bookmark.sheet.user.nickname}</p>
+                        )}
+                        {bookmark.sheet._count.likes > 0 && (
+                          <p className="flex items-center gap-1 text-xs text-red-400"><Icon name="heart" />{bookmark.sheet._count.likes}</p>
+                        )}
+                      </div>
+                    </Link>
+                    <TagButtons tags={bookmark.sheet.tags} onSelect={selectTag} />
+                  </div>
                   <button
                     onClick={() => handleRemoveBookmark(bookmark.sheetId)}
                     className="inline-flex items-center gap-1 text-xs px-3 py-1.5 rounded border border-gray-200 text-gray-400 hover:text-red-400 ml-3 shrink-0">
