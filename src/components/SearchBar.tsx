@@ -3,8 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useState, useEffect, useRef } from 'react'
 import Icon from '@/components/Icon'
-
-type Mode = 'all' | 'tag' | 'title'
+import type { SearchMode as Mode } from '@/lib/sheetSearch'
 
 interface TagSuggestion {
   id: string
@@ -13,7 +12,7 @@ interface TagSuggestion {
 }
 
 interface Props {
-  defaultValue?: string       // 키워드 검색용 (q/title 모드)
+  defaultValue?: string       // 입력창에 보여줄 검색어
   defaultMode?: Mode
   defaultTags?: string[]      // 태그 모드 초기 선택 태그
 }
@@ -25,6 +24,7 @@ export default function SearchBar({ defaultValue, defaultMode = 'all', defaultTa
   const [selectedTags, setSelectedTags] = useState<string[]>(defaultTags)
   const [suggestions, setSuggestions] = useState<TagSuggestion[]>([])
   const [showSuggestions, setShowSuggestions] = useState(false)
+  const [typing, setTyping] = useState(false) // 입력 중일 때만 추천을 띄운다 (검색 직후에는 띄우지 않음)
   const containerRef = useRef<HTMLDivElement>(null)
 
   // 외부 클릭 시 드롭다운 닫기
@@ -40,26 +40,31 @@ export default function SearchBar({ defaultValue, defaultMode = 'all', defaultTa
 
   // 태그 자동완성
   useEffect(() => {
-    if (mode !== 'tag' || value.trim().length === 0) return
+    if (!typing || mode !== 'tag' || value.trim().length === 0) return
+    let cancelled = false
     const timer = setTimeout(async () => {
       try {
         const res = await fetch(`/api/tags?q=${encodeURIComponent(value.trim())}`)
         const data = await res.json()
+        if (cancelled) return
         // 이미 선택된 태그는 드롭다운에서 제외
         const filtered = data.filter((t: TagSuggestion) => !selectedTags.includes(t.name))
         setSuggestions(filtered)
         setShowSuggestions(filtered.length > 0)
       } catch {
-        setSuggestions([])
+        if (!cancelled) setSuggestions([])
       }
     }, 200)
-    return () => clearTimeout(timer)
-  }, [value, mode, selectedTags])
+    return () => { cancelled = true; clearTimeout(timer) }
+  }, [value, mode, selectedTags, typing])
 
-  const navigateWithTags = (tags: string[]) => {
-    if (tags.length === 0) { router.push('/'); return }
-    const params = tags.map(t => `tag=${encodeURIComponent(t)}`).join('&')
-    router.push(`/?${params}`)
+  const navigate = (query: string, searchMode: Mode, tags: string[] = []) => {
+    const params = new URLSearchParams()
+    if (query) params.set('q', query)
+    tags.forEach(t => params.append('tag', t))
+    if (query && searchMode !== 'all') params.set('mode', searchMode)
+    const qs = params.toString()
+    router.push(qs ? `/?${qs}` : '/')
   }
 
   const handleTagSelect = (tagName: string) => {
@@ -68,13 +73,13 @@ export default function SearchBar({ defaultValue, defaultMode = 'all', defaultTa
     setValue('')
     setSuggestions([])
     setShowSuggestions(false)
-    navigateWithTags(next)
+    navigate('', 'tag', next)
   }
 
   const handleTagRemove = (tagName: string) => {
     const next = selectedTags.filter(t => t !== tagName)
     setSelectedTags(next)
-    navigateWithTags(next)
+    navigate(defaultValue ?? '', 'tag', next)
   }
 
   const handleModeChange = (newMode: Mode) => {
@@ -88,31 +93,18 @@ export default function SearchBar({ defaultValue, defaultMode = 'all', defaultTa
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault()
     setShowSuggestions(false)
-    const v = value.trim()
-
-    if (mode === 'tag') {
-      // 입력창에 텍스트가 있으면 태그로 추가 후 검색
-      const next = v && !selectedTags.includes(v) ? [...selectedTags, v] : selectedTags
-      setValue('')
-      setSuggestions([])
-      setSelectedTags(next)
-      navigateWithTags(next)
-    } else if (!v) {
-      router.push('/')
-    } else if (mode === 'title') {
-      router.push(`/?q=${encodeURIComponent(v)}&mode=title`)
-    } else {
-      router.push(`/?q=${encodeURIComponent(v)}`)
-    }
+    setTyping(false)
+    // 직접 입력한 말은 일부만 맞아도 찾는다. 정확히 그 태그만 보려면 추천이나 카드의 태그를 누른다
+    navigate(value.trim(), mode, mode === 'tag' ? selectedTags : [])
   }
 
-  const hasFilter = mode === 'tag' ? selectedTags.length > 0 : !!value
+  const hasFilter = !!value || (mode === 'tag' && selectedTags.length > 0)
 
   const placeholder =
     mode === 'tag'
-      ? selectedTags.length > 0 ? '태그 추가...' : '태그명으로 검색...'
-      : mode === 'title' ? '곡 제목으로 검색...'
-      : '아티스트명 또는 곡 제목으로 검색...'
+      ? selectedTags.length > 0 ? '태그 추가...' : '태그로 검색...'
+      : mode === 'title' ? '곡명 또는 아티스트로 검색...'
+      : '곡명, 아티스트, 태그로 검색...'
 
   return (
     <div className="mb-4" ref={containerRef}>
@@ -135,6 +127,7 @@ export default function SearchBar({ defaultValue, defaultMode = 'all', defaultTa
               value={value}
               onChange={e => {
                 setValue(e.target.value)
+                setTyping(true)
                 if (e.target.value.trim().length === 0) { setSuggestions([]); setShowSuggestions(false) }
               }}
               onFocus={() => { if (mode === 'tag' && suggestions.length > 0) setShowSuggestions(true) }}
@@ -180,7 +173,7 @@ export default function SearchBar({ defaultValue, defaultMode = 'all', defaultTa
         {([
           { key: 'all', label: '전체' },
           { key: 'tag', label: '# 태그' },
-          { key: 'title', label: '곡목' },
+          { key: 'title', label: '곡명/아티스트' },
         ] as { key: Mode; label: string }[]).map(({ key, label }) => (
           <button
             key={key}

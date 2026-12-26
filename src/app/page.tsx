@@ -8,9 +8,11 @@ import { findTagByName } from '@/lib/tagLookup'
 export default async function HomePage({
   searchParams
 }: {
-  searchParams: Promise<{ q?: string, tag?: string | string[], mode?: string, page?: string | string[] }>
+  searchParams: Promise<{ q?: string | string[], tag?: string | string[], mode?: string | string[], page?: string | string[] }>
 }) {
-  const { q, tag, mode, page } = await searchParams
+  const { q: qParam, tag, mode: modeParam, page } = await searchParams
+  const q = Array.isArray(qParam) ? qParam[0] : qParam
+  const mode = Array.isArray(modeParam) ? modeParam[0] : modeParam
   // tag 파라미터 정규화: 단일 string → string[], undefined → []
   const tags: string[] = tag ? (Array.isArray(tag) ? tag : [tag]) : []
 

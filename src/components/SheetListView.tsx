@@ -8,23 +8,21 @@ import Pagination from '@/components/Pagination'
 import ShareButton from '@/components/ShareButton'
 import { getDevProductionSnapshot } from '@/lib/devProductionSnapshot'
 import Icon from '@/components/Icon'
+import { SearchMode, buildSearchConditions, matchesSearch, parseSearchMode } from '@/lib/sheetSearch'
 
 const PAGE_SIZE = 20
 
-async function getPublicSheets(query: string | undefined, tags: string[], mode: string | undefined, page: number) {
+async function getPublicSheets(query: string | undefined, tags: string[], mode: SearchMode, page: number) {
   const snapshot = await getDevProductionSnapshot()
   if (snapshot) {
-    const normalizedQuery = query?.trim().toLocaleLowerCase('ko-KR')
     const normalizedTags = (tags ?? []).map(tag => tag.toLocaleLowerCase('ko-KR'))
 
     const filtered = snapshot.sheets.filter(sheet => {
-      const matchesQuery = !normalizedQuery || (
-        mode === 'title'
-          ? (sheet.songTitle ?? '').toLocaleLowerCase('ko-KR').includes(normalizedQuery)
-          : [sheet.artistName, sheet.songTitle].some(value => (
-              (value ?? '').toLocaleLowerCase('ko-KR').includes(normalizedQuery)
-            ))
-      )
+      const matchesQuery = matchesSearch({
+        artistName: sheet.artistName,
+        songTitle: sheet.songTitle,
+        tags: sheet.tags.map(item => item.tag.name),
+      }, query, mode)
       const sheetTags = sheet.tags.map(item => item.tag.name.toLocaleLowerCase('ko-KR'))
       const matchesTags = normalizedTags.every(tag => sheetTags.includes(tag))
       return matchesQuery && matchesTags
@@ -41,20 +39,13 @@ async function getPublicSheets(query: string | undefined, tags: string[], mode: 
   try {
     const where = {
       isPublic: true,
-      ...(query ? {
-        OR: mode === 'title'
-          ? [{ songTitle: { contains: query, mode: 'insensitive' as const } }]
-          : [
-              { artistName: { contains: query, mode: 'insensitive' as const } },
-              { songTitle: { contains: query, mode: 'insensitive' as const } },
-            ]
-      } : {}),
-      // 복수 태그 AND 검색: 선택한 태그를 모두 가진 콜표만
-      ...(tags.length > 0 ? {
-        AND: tags.map(t => ({
+      AND: [
+        ...buildSearchConditions(query, mode),
+        // 골라 둔 태그는 이름이 정확히 같아야 하고, 여러 개면 모두 가진 콜표만
+        ...tags.map(t => ({
           tags: { some: { tag: { name: { equals: t, mode: 'insensitive' as const } } } }
-        }))
-      } : {}),
+        })),
+      ],
     }
     const total = await prisma.callSheet.count({ where })
     // 요청한 페이지가 범위를 넘으면 마지막 페이지로 보정
@@ -83,18 +74,20 @@ async function getPublicSheets(query: string | undefined, tags: string[], mode: 
 }
 
 // 공개 콜표 목록 화면. 메인(/)과 태그 짧은 주소(/t/코드)가 함께 쓴다
-export default async function SheetListView({ q, tags, mode, pageParam, tagPath }: {
+export default async function SheetListView({ q: rawQuery, tags, mode: rawMode, pageParam, tagPath }: {
   q?: string
   tags: string[]
   mode?: string
   pageParam?: string | string[]
   tagPath?: string // 태그 하나만 보는 짧은 주소로 열었을 때의 경로
 }) {
+  const q = rawQuery?.trim() || undefined
+  const mode = tags.length > 0 ? 'tag' : parseSearchMode(rawMode)
   const parsedPage = parseInt((Array.isArray(pageParam) ? pageParam[0] : pageParam) ?? '', 10)
   const requestedPage = Number.isNaN(parsedPage) || parsedPage < 1 ? 1 : parsedPage
   const { sheets, total, page } = await getPublicSheets(q, tags, mode, requestedPage)
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE))
-  const defaultMode = tags.length > 0 ? 'tag' : mode === 'title' ? 'title' : 'all'
+  const tagLabel = tags.map(t => `#${t}`).join(' ')
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -121,20 +114,25 @@ export default async function SheetListView({ q, tags, mode, pageParam, tagPath 
       </header>
 
       <main className="max-w-2xl mx-auto px-4 py-6">
-        <SearchBar key={[q ?? '', mode ?? '', ...tags].join('\u0000')} defaultValue={q} defaultMode={defaultMode as 'all' | 'tag' | 'title'} defaultTags={tags} />
+        <SearchBar key={[q ?? '', mode, ...tags].join('\u0000')} defaultValue={q} defaultMode={mode} defaultTags={tags} />
 
         <div className="mb-6">
           <div className="flex items-start justify-between gap-3 mb-3">
             <h2 className="font-bold text-gray-800 min-w-0 break-words">
-              {tags.length > 0
-                ? tags.map(t => `#${t}`).join(' ') + ' 콜/믹스 표'
-                : q ? `"${q}" 검색 결과` : <><Icon name="clipboard" className="mr-1" />등록된 콜/믹스 표</>}
+              {q
+                ? `${tagLabel ? `${tagLabel} ` : ''}"${q}" ${mode === 'tag' ? '태그 ' : ''}검색 결과`
+                : tagLabel ? `${tagLabel} 콜/믹스 표` : <><Icon name="clipboard" className="mr-1" />등록된 콜/믹스 표</>}
               <span className="text-sm font-normal text-gray-400 ml-2">{total}개</span>
             </h2>
             {tagPath && <div className="shrink-0"><ShareButton path={tagPath} /></div>}
           </div>
 
-          {sheets.length === 0 ? (
+          {sheets.length === 0 && (q || tags.length > 0) ? (
+            <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-8 text-center">
+              <p className="text-gray-500 text-sm">검색 결과가 없어요</p>
+              <p className="text-gray-400 text-xs mt-1">단어를 줄이거나 일부만 입력해 보세요</p>
+            </div>
+          ) : sheets.length === 0 ? (
             <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-8 text-center">
               <p className="text-4xl mb-3"><Icon name="note" /></p>
               <p className="text-gray-400 text-sm">아직 등록된 콜/믹스 표가 없어요</p>
@@ -153,7 +151,7 @@ export default async function SheetListView({ q, tags, mode, pageParam, tagPath 
           )}
 
           {totalPages > 1 && (
-            <Pagination page={page} totalPages={totalPages} query={q} tags={tags} mode={mode} tagPath={tagPath} />
+            <Pagination page={page} totalPages={totalPages} query={q} tags={tags} mode={q && mode !== 'all' ? mode : undefined} tagPath={tagPath} />
           )}
         </div>
 
