@@ -3,8 +3,8 @@ import { createLyricLine, isBlankLyricLine, parseJapaneseKoreanPaste, trimBlankL
 import { getSectionCategory } from './sectionLabels'
 import { parseTimeInput } from './sectionTime'
 
-const LEADING_TIME = /^((?:\d{1,2}:)?\d{1,3}:\d{2})(?:\s+|$)/
-const TRAILING_TIME = /(?:^|\s+)(?:\(((?:\d{1,2}:)?\d{1,3}:\d{2})\)|((?:\d{1,2}:)?\d{1,3}:\d{2}))$/
+const LEADING_TIME = /^(?:\(((?:\d{1,2}:)?\d{1,3}:\d{2})\)|((?:\d{1,2}:)?\d{1,3}:\d{2}))(?:\s+|$)/
+const TRAILING_TIME = /(?:\(((?:\d{1,2}:)?\d{1,3}:\d{2})\)|(?:^|\s+)((?:\d{1,2}:)?\d{1,3}:\d{2}))$/
 
 function readHeading(line: string): Omit<InterludeBlock, 'id' | 'type'> | null {
   const match = /^\s*\[([^\[\]]+)\](.*)$/.exec(line)
