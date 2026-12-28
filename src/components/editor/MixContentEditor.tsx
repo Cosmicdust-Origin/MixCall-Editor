@@ -145,21 +145,21 @@ export default function MixContentEditor({ value, onChange, accent = 'red' }: Pr
             <button
               type="button"
               onClick={() => applyMix(pendingMix, 'replace')}
-              className="text-xs px-3 py-1 rounded border border-orange-300 text-orange-600 hover:bg-orange-100 transition-colors"
+              className="text-xs px-3 py-1 rounded-lg border border-orange-300 text-orange-600 hover:bg-orange-100 transition-colors"
             >
               교체
             </button>
             <button
               type="button"
               onClick={() => applyMix(pendingMix, 'append')}
-              className="text-xs px-3 py-1 rounded border border-orange-300 text-orange-600 hover:bg-orange-100 transition-colors"
+              className="text-xs px-3 py-1 rounded-lg border border-orange-300 text-orange-600 hover:bg-orange-100 transition-colors"
             >
               이어붙이기
             </button>
             <button
               type="button"
               onClick={() => setPendingMix(null)}
-              className="text-xs px-3 py-1 rounded border border-gray-200 text-gray-400 hover:bg-gray-50 transition-colors ml-auto"
+              className="text-xs px-3 py-1 rounded-lg border border-gray-200 text-gray-400 hover:bg-gray-50 transition-colors ml-auto"
             >
               취소
             </button>
@@ -175,10 +175,10 @@ export default function MixContentEditor({ value, onChange, accent = 'red' }: Pr
           onFocus={() => nameQuery && setShowNameSuggestions(nameSuggestions.length > 0)}
           onBlur={() => setTimeout(() => setShowNameSuggestions(false), 150)}
           placeholder="예: 묘혼투스케, 호그와트, 비스마르크…"
-          className={`w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-gray-700 text-sm outline-none ${theme.focus} placeholder:text-gray-300 shadow-sm`}
+          className={`w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-gray-700 text-sm outline-none ${theme.focus} placeholder:text-gray-300`}
         />
         {showNameSuggestions && (
-          <div className="absolute top-full left-0 right-0 z-50 mt-1 bg-white border border-gray-200 rounded-lg shadow-lg overflow-hidden">
+          <div className="absolute top-full left-0 right-0 z-50 mt-1 bg-white rounded-lg floating-surface max-h-[50vh] overflow-y-auto overscroll-contain">
             {nameSuggestions.map(mix => (
               <button
                 type="button"
@@ -223,7 +223,7 @@ export default function MixContentEditor({ value, onChange, accent = 'red' }: Pr
           onChange={event => handleWordChange(event.target.value)}
           onKeyDown={handleWordKeyDown}
           placeholder="단어 입력 후 스페이스 또는 Enter"
-          className={`w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-gray-700 text-sm outline-none ${theme.focus} placeholder:text-gray-300 shadow-sm`}
+          className={`w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-gray-700 text-sm outline-none ${theme.focus} placeholder:text-gray-300`}
         />}
         {advanced && nextTokens.length > 0 && (
           <div className="flex flex-wrap gap-1.5">
@@ -244,7 +244,7 @@ export default function MixContentEditor({ value, onChange, accent = 'red' }: Pr
           onChange={event => onChange({ text: event.target.value })}
           placeholder="구호가 여기에 쌓입니다 (직접 수정도 가능)"
           rows={Math.max(2, text.split('\n').length + 1)}
-          className={`w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-red-500 font-bold text-sm outline-none ${theme.focus} resize-none leading-relaxed placeholder:text-gray-200 shadow-sm`}
+          className={`w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-red-500 font-bold text-sm outline-none ${theme.focus} resize-none leading-relaxed placeholder:text-gray-200`}
         />
       </div>
 
@@ -258,7 +258,7 @@ export default function MixContentEditor({ value, onChange, accent = 'red' }: Pr
                 onChange={event => updateAlternative(alternative.id, event.target.value)}
                 placeholder="대체 구호 입력"
                 rows={Math.max(2, alternative.text.split('\n').length + 1)}
-                className="flex-1 bg-white border border-orange-200 rounded-lg px-3 py-2 text-red-500 font-bold text-sm outline-none focus:border-orange-400 resize-none leading-relaxed placeholder:text-orange-200 shadow-sm"
+                className="flex-1 bg-white border border-orange-200 rounded-lg px-3 py-2 text-red-500 font-bold text-sm outline-none focus:border-orange-400 resize-none leading-relaxed placeholder:text-orange-200"
               />
               <button
                 type="button"

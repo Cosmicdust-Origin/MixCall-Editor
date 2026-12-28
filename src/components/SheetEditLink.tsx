@@ -28,7 +28,7 @@ export default function SheetEditLink({ sheetId, ownerId, iconOnly = false }: {
       href={`/editor?id=${sheetId}`}
       aria-label={iconOnly ? '편집' : undefined}
       className={`inline-flex items-center justify-center gap-1 border border-gray-200 text-gray-500 hover:text-gray-700 hover:border-gray-300 transition-colors text-xs ${
-        iconOnly ? 'min-h-[28px] min-w-[34px] px-2 py-1 rounded' : 'px-3 py-1.5 rounded-lg'
+        iconOnly ? 'touch-icon [@media(pointer:fine)]:min-h-[28px] [@media(pointer:fine)]:min-w-[34px] px-2 py-1 rounded' : 'px-3 py-1.5 rounded-lg'
       }`}
     >
       <Icon name="pencil" />

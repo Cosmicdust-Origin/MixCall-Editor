@@ -5,6 +5,7 @@ import { ArrowRightIcon } from '@phosphor-icons/react/dist/ssr/ArrowRight'
 import { ArrowUpIcon } from '@phosphor-icons/react/dist/ssr/ArrowUp'
 import { ArrowUUpLeftIcon } from '@phosphor-icons/react/dist/ssr/ArrowUUpLeft'
 import { ArrowUUpRightIcon } from '@phosphor-icons/react/dist/ssr/ArrowUUpRight'
+import { ArrowSquareOutIcon } from '@phosphor-icons/react/dist/ssr/ArrowSquareOut'
 import { BellIcon } from '@phosphor-icons/react/dist/ssr/Bell'
 import { BookmarkSimpleIcon } from '@phosphor-icons/react/dist/ssr/BookmarkSimple'
 import { CaretDownIcon } from '@phosphor-icons/react/dist/ssr/CaretDown'
@@ -42,48 +43,42 @@ import { XIcon } from '@phosphor-icons/react/dist/ssr/X'
 import { XLogoIcon } from '@phosphor-icons/react/dist/ssr/XLogo'
 import { YoutubeLogoIcon } from '@phosphor-icons/react/dist/ssr/YoutubeLogo'
 
-const RED = 'text-red-400'
-const YELLOW = 'text-amber-400'
-const BLUE = 'text-blue-400'
-const PURPLE = 'text-violet-400'
-const GREEN = 'text-emerald-400'
-
 interface IconDef {
   component: PhosphorIcon
-  color?: string // 없으면 주변 글자색을 따른다
-  weight?: IconWeight // 기본은 꽉 찬 모양
+  weight?: IconWeight
 }
 
 // 화면에 쓰는 아이콘의 모양과 색은 모두 여기서 정한다
 const ICONS = {
-  megaphone: { component: MegaphoneIcon, color: RED },
-  heart: { component: HeartIcon, color: RED },
-  bookmark: { component: BookmarkSimpleIcon, color: RED },
-  pin: { component: PushPinIcon, color: RED },
-  bell: { component: BellIcon, color: YELLOW },
-  lock: { component: LockSimpleIcon, color: YELLOW },
-  key: { component: KeyIcon, color: YELLOW },
-  tag: { component: TagIcon, color: YELLOW },
-  pencil: { component: PencilSimpleIcon, color: YELLOW },
-  comment: { component: ChatCircleDotsIcon, color: BLUE },
-  link: { component: LinkIcon, color: BLUE, weight: 'bold' },
-  clipboard: { component: ClipboardTextIcon, color: BLUE },
-  note: { component: NotePencilIcon, color: BLUE },
-  eye: { component: EyeIcon, color: BLUE },
-  timer: { component: TimerIcon, color: BLUE },
-  song: { component: MusicNoteIcon, color: BLUE },
-  artist: { component: MicrophoneStageIcon, color: PURPLE },
-  film: { component: FilmSlateIcon, color: PURPLE },
-  globe: { component: GlobeHemisphereWestIcon, color: GREEN },
-  check: { component: CheckIcon, color: GREEN, weight: 'bold' },
+  megaphone: { component: MegaphoneIcon },
+  heart: { component: HeartIcon },
+  bookmark: { component: BookmarkSimpleIcon },
+  pin: { component: PushPinIcon },
+  external: { component: ArrowSquareOutIcon },
+  bell: { component: BellIcon },
+  lock: { component: LockSimpleIcon },
+  key: { component: KeyIcon },
+  tag: { component: TagIcon },
+  pencil: { component: PencilSimpleIcon },
+  comment: { component: ChatCircleDotsIcon },
+  link: { component: LinkIcon, weight: 'bold' },
+  clipboard: { component: ClipboardTextIcon },
+  note: { component: NotePencilIcon },
+  eye: { component: EyeIcon },
+  timer: { component: TimerIcon },
+  song: { component: MusicNoteIcon },
+  artist: { component: MicrophoneStageIcon },
+  film: { component: FilmSlateIcon },
+  globe: { component: GlobeHemisphereWestIcon },
+  check: { component: CheckIcon, weight: 'bold' },
   // 퍼포먼스 종류
-  otage: { component: PersonArmsSpreadIcon, color: PURPLE },
-  furicopy: { component: PersonSimpleRunIcon, color: PURPLE, weight: 'bold' },
-  mosh: { component: WavesIcon, color: PURPLE, weight: 'bold' },
-  circle: { component: CircleIcon, color: PURPLE, weight: 'bold' },
-  twostep: { component: FootprintsIcon, color: PURPLE },
-  dnb: { component: VinylRecordIcon, color: PURPLE },
-  etc: { component: DotsThreeCircleIcon, color: PURPLE },
+  otage: { component: PersonArmsSpreadIcon },
+  furicopy: { component: PersonSimpleRunIcon, weight: 'bold' },
+  mosh: { component: WavesIcon, weight: 'bold' },
+  circle: { component: CircleIcon, weight: 'bold' },
+  twostep: { component: FootprintsIcon },
+  dnb: { component: VinylRecordIcon },
+  etc: { component: DotsThreeCircleIcon },
   // 조작 기호: 버튼 글자색을 따른다
   close: { component: XIcon, weight: 'bold' },
   up: { component: ArrowUpIcon, weight: 'bold' },
@@ -95,9 +90,9 @@ const ICONS = {
   undo: { component: ArrowUUpLeftIcon, weight: 'bold' },
   redo: { component: ArrowUUpRightIcon, weight: 'bold' },
   scissors: { component: ScissorsIcon, weight: 'bold' },
-  play: { component: PlayIcon },
-  stop: { component: StopIcon },
-  dot: { component: CircleIcon },
+  play: { component: PlayIcon, weight: 'fill' },
+  stop: { component: StopIcon, weight: 'fill' },
+  dot: { component: CircleIcon, weight: 'fill' },
   youtube: { component: YoutubeLogoIcon },
   tiktok: { component: TiktokLogoIcon },
   x: { component: XLogoIcon, weight: 'bold' },
@@ -108,22 +103,23 @@ export type IconName = keyof typeof ICONS
 interface Props {
   name: IconName
   outline?: boolean // 아직 켜지 않은 상태(좋아요, 북마크). 색을 못 가려도 모양으로 구분된다
-  inherit?: boolean // 정해진 색 대신 주변 글자색을 쓴다 (색 있는 버튼 위)
+  filled?: boolean
   className?: string
 }
 
 // 장식용이라 화면 낭독기는 건너뛴다. 아이콘만 있는 버튼에는 aria-label을 따로 단다
-export default function Icon({ name, outline = false, inherit = false, className = '' }: Props) {
+export default function Icon({ name, outline = false, filled = false, className = '' }: Props) {
   const def: IconDef = ICONS[name]
   const Glyph = def.component
-  const color = inherit || outline ? '' : def.color ?? ''
+  const stateFill = name === 'heart' || name === 'bookmark' || name === 'pin'
+  const weight = outline ? 'regular' : filled || stateFill ? 'fill' : def.weight ?? 'regular'
   return (
     <Glyph
       aria-hidden="true"
       focusable="false"
       size="1.2em"
-      weight={outline ? 'bold' : def.weight ?? 'fill'}
-      className={`inline-block shrink-0 align-[-0.22em] ${color} ${className}`}
+      weight={weight}
+      className={`inline-block shrink-0 align-[-0.22em] ${className}`}
     />
   )
 }

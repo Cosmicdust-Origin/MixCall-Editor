@@ -44,7 +44,7 @@ export default function BookmarkButton({ sheetId }: { sheetId: string }) {
       onClick={handleBookmark}
       disabled={loading}
       aria-pressed={bookmarked}
-      className={`flex items-center gap-1 px-3 py-1.5 rounded-lg border text-sm transition-colors ${
+      className={`touch-command flex items-center gap-1 px-3 py-1.5 rounded-lg border text-sm transition-colors ${
         bookmarked
           ? 'bg-red-50 border-red-200 text-red-500'
           : 'border-gray-200 text-gray-500 hover:border-red-200 hover:text-red-400'

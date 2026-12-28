@@ -66,17 +66,17 @@ export default function SheetCard({ sheet }: Props) {
   }
 
   return (
-    <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-4 flex items-center justify-between hover:border-gray-300 transition-colors">
+    <div className="bg-white rounded-[21px] border border-gray-100 p-4 flex items-center justify-between hover:border-gray-300 active:bg-gray-50 transition-colors">
       <Link href={`/sheet/${sheet.id}`} className="flex-1 min-w-0">
         {/* 1행: 아티스트명 + 날짜/닉네임 */}
         <div className="flex items-center justify-between gap-2">
-          <p className="text-xs text-gray-400 truncate">{sheet.artistName || ''}</p>
+          <p className="text-xs text-gray-600 truncate">{sheet.artistName || ''}</p>
           <div className="flex items-center gap-1.5 shrink-0">
-            <p className="text-xs text-gray-300">
+            <p className="text-xs text-gray-600">
               {mounted ? new Date(sheet.updatedAt).toLocaleDateString('ko-KR') : ''}
             </p>
             {sheet.user?.nickname && (
-              <p className="text-xs text-gray-400">by {sheet.user.nickname}</p>
+              <p className="text-xs text-gray-600">by {sheet.user.nickname}</p>
             )}
           </div>
         </div>
@@ -84,7 +84,7 @@ export default function SheetCard({ sheet }: Props) {
         <div className="flex items-center gap-2">
           <p className="font-medium text-gray-800">{sheet.songTitle || '제목 없음'}</p>
           {sheet.songLang && (
-            <span className={`text-xs px-1.5 py-0.5 rounded border font-medium shrink-0 ${
+            <span className={`text-xs px-1.5 py-0.5 rounded-[4px] border font-medium shrink-0 ${
               sheet.songLang === 'ko'
                 ? 'border-blue-200 text-blue-400'
                 : 'border-red-200 text-red-400'
@@ -106,7 +106,7 @@ export default function SheetCard({ sheet }: Props) {
               <button
                 key={t.tag.id}
                 onClick={e => { e.preventDefault(); e.stopPropagation(); router.push(getTagPath(t.tag)) }}
-                className="text-xs px-1.5 py-0.5 rounded-full bg-gray-50 text-gray-400 border border-gray-100 hover:border-gray-300 hover:text-gray-600 transition-colors"
+                className="touch-command text-xs px-1.5 py-0.5 rounded-full bg-gray-50 text-gray-600 border border-gray-100 hover:border-gray-300 hover:text-gray-700 transition-colors"
               >
                 #{t.tag.name}
               </button>
@@ -123,7 +123,7 @@ export default function SheetCard({ sheet }: Props) {
               onClick={handleBookmark}
               aria-pressed={bookmarked}
               aria-label={bookmarked ? undefined : '북마크'}
-              className={`inline-flex items-center justify-center gap-1 min-h-[22px] min-w-[34px] text-xs px-2 py-1 rounded border transition-colors ${
+              className={`touch-icon inline-flex items-center justify-center gap-1 [@media(pointer:fine)]:min-h-[22px] [@media(pointer:fine)]:min-w-[34px] text-xs px-2 py-1 rounded-[4px] border transition-colors ${
                 bookmarked
                   ? 'bg-red-50 border-red-200 text-red-500'
                   : 'border-gray-200 text-gray-500 hover:border-red-200 hover:text-red-400'

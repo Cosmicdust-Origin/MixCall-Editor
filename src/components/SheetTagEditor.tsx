@@ -108,7 +108,7 @@ export default function SheetTagEditor({ sheetId, initialTags, ownerId }: Props)
               className="text-xs px-2 py-0.5 rounded-full border border-dashed border-gray-300 text-gray-400 outline-none focus:border-gray-400 placeholder:text-gray-300 w-24 bg-transparent"
             />
             {showSug && (
-              <div className="absolute top-full left-0 z-50 mt-1 bg-white border border-gray-200 rounded-lg shadow-lg overflow-hidden min-w-[160px]">
+              <div className="absolute top-full left-0 z-50 mt-1 bg-white rounded-lg floating-surface max-h-[50vh] overflow-y-auto overscroll-contain min-w-[160px]">
                 {suggestions.map(s => (
                   <div key={s.id} onMouseDown={() => addTag(s.name)}
                     className="flex items-center justify-between px-3 py-2 cursor-pointer hover:bg-gray-50 border-b border-gray-100 last:border-0">

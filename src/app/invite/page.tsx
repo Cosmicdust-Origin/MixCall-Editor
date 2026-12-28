@@ -82,11 +82,11 @@ export default function InvitePage() {
         </div>
         <p className="text-sm text-gray-600">{invitation.nickname || '콜표 소유자'}님의 초대</p>
         <button type="button" disabled={busy} onClick={() => void accept()}
-          className="justify-self-start rounded bg-gray-900 px-4 py-2 text-sm text-white disabled:opacity-40">
+          className="justify-self-start rounded-lg bg-gray-900 px-4 py-2 text-sm text-white disabled:opacity-40">
           {busy ? '수락 중…' : '수락하고 편집하기'}
         </button>
       </>}
-      {needsLogin && <Link href="/login" className="justify-self-start rounded bg-gray-900 px-4 py-2 text-sm text-white">로그인해서 계속</Link>}
+      {needsLogin && <Link href="/login" className="justify-self-start rounded-lg bg-gray-900 px-4 py-2 text-sm text-white">로그인해서 계속</Link>}
       {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
       {!invitation && !needsLogin && !error && <p role="status" className="text-sm text-gray-600">초대를 확인하는 중…</p>}
     </main>

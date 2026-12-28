@@ -57,7 +57,7 @@ export default function SectionLabel({ blockId, label, comment, badgeClass, time
           className={`text-xs font-bold px-2 py-0.5 rounded ${badgeClass} inline-flex items-center gap-1 hover:opacity-80 transition-opacity`}
         >
           {label}
-          <Icon name="play" className="opacity-80" />
+          <Icon name="play" className="opacity-80 translate-x-0.5" />
         </button>
         {commentEl}
       </div>
@@ -88,7 +88,7 @@ export default function SectionLabel({ blockId, label, comment, badgeClass, time
           className={`text-xs font-bold px-2 py-0.5 rounded ${badgeClass} inline-flex items-center gap-1 hover:opacity-80 transition-opacity`}
         >
           {label}
-          <Icon name={open ? 'stop' : 'play'} className="opacity-80" />
+          <Icon name={open ? 'stop' : 'play'} className={open ? 'opacity-80' : 'opacity-80 translate-x-0.5'} />
         </button>
         {commentEl}
       </div>

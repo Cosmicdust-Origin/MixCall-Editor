@@ -38,7 +38,6 @@ export default function BlockWrapper({
   children
 }: Props) {
   const advanced = useAdvancedEditor()
-  const [hover, setHover] = useState(false)
   const [noteOpen, setNoteOpen] = useState(Boolean(note))
   const [mixCopied, setMixCopied] = useState(false)
   const copiedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -56,25 +55,25 @@ export default function BlockWrapper({
 
   const styles = {
     lyric: {
-      border: hover ? 'border-gray-400' : 'border-gray-300',
+      border: 'border-gray-300 hover:border-gray-400',
       bg: 'bg-white',
       label: 'LYRIC',
       labelColor: 'text-gray-500 bg-white',
     },
     mix: {
-      border: hover ? 'border-red-400' : 'border-red-200',
+      border: 'border-red-200 hover:border-red-400',
       bg: 'bg-red-50',
       label: 'MIX',
       labelColor: 'text-red-400 bg-red-50',
     },
     interlude: {
-      border: hover ? 'border-blue-400' : 'border-blue-200',
+      border: 'border-blue-200 hover:border-blue-400',
       bg: 'bg-blue-50',
       label: 'SECTION',
       labelColor: 'text-blue-400 bg-blue-50',
     },
     performance: {
-      border: hover ? 'border-purple-400' : 'border-purple-200',
+      border: 'border-purple-200 hover:border-purple-400',
       bg: 'bg-purple-50',
       label: 'PERFORMANCE',
       labelColor: 'text-purple-400 bg-purple-50',
@@ -83,9 +82,7 @@ export default function BlockWrapper({
 
   return (
     <div
-      className={`relative rounded-xl border ${styles.border} ${styles.bg} transition-colors shadow-sm`}
-      onMouseEnter={() => setHover(true)}
-      onMouseLeave={() => setHover(false)}
+      className={`relative rounded-xl border ${styles.border} ${styles.bg} transition-colors group`}
     >
       <span className={`absolute -top-2.5 left-3 text-[10px] font-bold tracking-widest px-1 ${styles.labelColor}`}>
         {styles.label}
@@ -134,7 +131,7 @@ export default function BlockWrapper({
         )}
       </div>
 
-      <div className={`flex gap-1 px-4 pb-3 flex-wrap transition-opacity ${hover ? 'opacity-100' : 'opacity-0 [@media(hover:none)]:opacity-100'}`}>
+      <div className={`flex gap-1 px-4 pb-3 flex-wrap transition-opacity [@media(hover:hover)]:opacity-0 group-hover:opacity-100 group-focus-within:opacity-100`}>
         <button onClick={onMoveUp} disabled={isFirst} aria-label="블록 위로 이동"
           className="text-xs px-2 py-1 rounded border border-gray-300 text-gray-500 disabled:opacity-25 hover:text-gray-700 hover:border-gray-400"><Icon name="up" /></button>
         <button onClick={onMoveDown} disabled={isLast} aria-label="블록 아래로 이동"
@@ -156,17 +153,17 @@ export default function BlockWrapper({
             className="text-xs px-2 py-1 rounded border border-red-200 text-red-400 hover:text-red-600 hover:border-red-300">{`믹스 붙여넣기 (${mixPasteCount}줄)`}</button>
         )}
         <button onClick={onDelete}
-          className="inline-flex items-center gap-1 text-xs px-2 py-1 rounded border border-red-300 text-red-400 hover:text-red-600 hover:border-red-400"><Icon name="close" />삭제</button>
+          className="inline-flex items-center gap-1 text-xs px-2 py-1 rounded border border-red-200 text-red-700 hover:bg-red-50 active:bg-red-100"><Icon name="close" />삭제</button>
         <span className="flex-1" />
         <button onClick={onInsertLyric}
-          className="text-xs px-2 py-1 rounded border border-gray-300 text-gray-500 hover:text-gray-700">+ 가사</button>
+          className="touch-command text-xs px-2 py-1 rounded border border-gray-300 text-gray-500 hover:text-gray-700">+ 가사</button>
         <button onClick={onInsertMix}
-          className="text-xs px-2 py-1 rounded border border-red-300 text-red-400 hover:text-red-600">+ 믹스</button>
+          className="touch-command text-xs px-2 py-1 rounded border border-red-300 text-red-400 hover:text-red-600">+ 믹스</button>
         <button onClick={onInsertInterlude}
-          className="text-xs px-2 py-1 rounded border border-blue-300 text-blue-400 hover:text-blue-600">+ 구간</button>
+          className="touch-command text-xs px-2 py-1 rounded border border-blue-300 text-blue-400 hover:text-blue-600">+ 구간</button>
         {advanced && (
           <button onClick={onInsertPerformance}
-            className="text-xs px-2 py-1 rounded border border-purple-300 text-purple-400 hover:text-purple-600">+ 퍼포먼스</button>
+            className="touch-command text-xs px-2 py-1 rounded border border-purple-300 text-purple-400 hover:text-purple-600">+ 퍼포먼스</button>
         )}
       </div>
     </div>

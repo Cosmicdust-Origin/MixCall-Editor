@@ -119,7 +119,7 @@ export default function SearchBar({ defaultValue, defaultMode = 'all', defaultTa
       <form onSubmit={handleSearch} className="relative flex gap-2">
         <div className="flex-1 min-w-0">
           {/* 태그 모드: 선택된 태그 칩 + 입력창 */}
-          <div className={`flex flex-wrap items-center gap-1.5 bg-white border rounded-lg px-3 shadow-sm transition-colors ${showSuggestions ? 'border-gray-400' : 'border-gray-200'} ${mode === 'tag' && selectedTags.length > 0 ? 'py-1.5' : 'py-0'}`}>
+          <div className={`field-focus flex flex-wrap items-center gap-1.5 bg-white border rounded-lg px-3 transition-colors ${showSuggestions ? 'border-gray-500' : 'border-gray-300'} ${mode === 'tag' && selectedTags.length > 0 ? 'py-1.5' : 'py-0'}`}>
             {mode === 'tag' && selectedTags.map(tag => (
               <span key={tag} className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 border border-gray-200 shrink-0">
                 #{tag}
@@ -146,7 +146,7 @@ export default function SearchBar({ defaultValue, defaultMode = 'all', defaultTa
 
           {/* 추천 단어. 좁은 화면에서 이름이 덜 잘리도록 검색 줄 전체 폭을 쓴다 */}
           {showSuggestions && (
-            <div className="absolute top-full left-0 right-0 mt-1 max-h-[50vh] overflow-y-auto bg-white border border-gray-200 rounded-lg shadow-lg z-50">
+            <div className="absolute top-full left-0 right-0 mt-1 max-h-[50vh] overflow-y-auto overscroll-contain bg-white rounded-lg floating-surface z-50">
               {suggestions.map(suggestion => (
                 <button
                   key={`${suggestion.type}:${suggestion.name}`}

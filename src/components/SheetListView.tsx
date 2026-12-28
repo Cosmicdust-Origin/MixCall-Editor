@@ -107,8 +107,8 @@ export default async function SheetListView({ q: rawQuery, tags, mode: rawMode, 
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <header className="bg-white border-b border-gray-200 shadow-sm px-3 sm:px-4 py-4">
-        <div className="max-w-2xl mx-auto flex items-center justify-between gap-2">
+      <header className="bg-white border-b border-gray-200 px-4 py-4">
+        <div className="max-w-160 mx-auto flex items-center justify-between gap-2">
           {/* 로고: 검색·태그·페이지를 모두 풀고 메인 첫 화면으로 */}
           <Link href="/" className="block min-w-0 hover:opacity-80 transition-opacity">
             <h1 className="flex items-center gap-1 text-red-500 font-black text-base sm:text-xl break-keep">
@@ -144,12 +144,12 @@ export default async function SheetListView({ q: rawQuery, tags, mode: rawMode, 
           </div>
 
           {sheets.length === 0 && (q || tags.length > 0) ? (
-            <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-8 text-center">
+            <div className="bg-white rounded-xl border border-gray-100 p-8 text-center">
               <p className="text-gray-500 text-sm">검색 결과가 없어요</p>
               <p className="text-gray-400 text-xs mt-1">단어를 줄이거나 일부만 입력해 보세요</p>
             </div>
           ) : sheets.length === 0 ? (
-            <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-8 text-center">
+            <div className="bg-white rounded-xl border border-gray-100 p-8 text-center">
               <p className="text-4xl mb-3"><Icon name="note" /></p>
               <p className="text-gray-400 text-sm">아직 등록된 콜/믹스 표가 없어요</p>
               <p className="text-gray-300 text-xs mt-1">첫 번째 콜/믹스 표를 만들어보세요!</p>
@@ -175,7 +175,7 @@ export default async function SheetListView({ q: rawQuery, tags, mode: rawMode, 
           <p className="text-gray-600 text-sm mb-3">직접 콜/믹스 표를 만들고 싶다면?</p>
           <Link href="/editor"
             className="inline-flex items-center justify-center gap-1 text-sm px-6 py-2.5 rounded-lg bg-red-500 text-white hover:bg-red-600 transition-colors font-medium">
-            <Icon name="pencil" inherit />믹스콜 에디터 바로가기
+            <Icon name="pencil" />믹스콜 에디터 바로가기
           </Link>
         </div>
 

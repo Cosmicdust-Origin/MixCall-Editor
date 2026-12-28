@@ -89,7 +89,7 @@ export default function EmbedIframe({ video, start, autoplay, title, className, 
       allowFullScreen
       loading={lazy ? 'lazy' : undefined}
       title={title}
-      className={className}
+      className={`media-outline ${className ?? ''}`}
     />
   )
 }

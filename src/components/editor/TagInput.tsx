@@ -65,7 +65,7 @@ export default function TagInput({ tags, onChange }: Props) {
       <span className="flex items-center gap-1 text-xs font-medium text-gray-400"><Icon name="tag" />태그</span>
 
       {/* 태그 칩 + 입력 */}
-      <div className="relative flex flex-wrap gap-1.5 items-center bg-white border border-gray-200 rounded-lg px-3 py-2 shadow-sm focus-within:border-gray-400 transition-colors min-h-[40px]">
+      <div className="relative flex flex-wrap gap-1.5 items-center bg-white border border-gray-200 rounded-lg px-3 py-2 focus-within:border-gray-400 transition-colors min-h-[40px]">
         {tags.map(tag => (
           <span key={tag}
             className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 border border-gray-200">
@@ -92,7 +92,7 @@ export default function TagInput({ tags, onChange }: Props) {
 
         {/* 자동완성 드롭다운 */}
         {showSug && (
-          <div className="absolute top-full left-0 right-0 z-50 mt-1 bg-white border border-gray-200 rounded-lg shadow-lg overflow-hidden">
+          <div className="absolute top-full left-0 right-0 z-50 mt-1 bg-white rounded-lg floating-surface max-h-[50vh] overflow-y-auto overscroll-contain">
             {suggestions.map(s => (
               <div key={s.id} onMouseDown={() => addTag(s.name)}
                 className="flex items-center justify-between px-3 py-2 cursor-pointer hover:bg-gray-50 border-b border-gray-100 last:border-0">

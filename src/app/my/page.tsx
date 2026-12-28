@@ -61,7 +61,7 @@ function TagButtons({ tags, onSelect }: { tags: TagItem[]; onSelect: (name: stri
     <div className="flex flex-wrap gap-1 mt-1.5">
       {tags.map(({ tag }) => (
         <button key={tag.name} type="button" onClick={() => onSelect(tag.name)}
-          className="max-w-full break-words text-left text-xs px-1.5 py-0.5 rounded-full bg-gray-50 text-gray-500 border border-gray-100 hover:border-gray-300 hover:text-gray-700 transition-colors">
+          className="touch-command max-w-full break-words text-left text-xs px-1.5 py-0.5 rounded-full bg-gray-50 text-gray-600 border border-gray-100 hover:border-gray-300 hover:text-gray-700 transition-colors">
           #{tag.name}
         </button>
       ))}
@@ -156,7 +156,8 @@ export default function MyPage() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <header className="bg-white border-b border-gray-200 shadow-sm px-4 py-3 flex items-center justify-between gap-2">
+      <header className="bg-white border-b border-gray-200 px-4 py-3">
+        <div className="max-w-160 mx-auto flex items-center justify-between gap-2">
         <div className="flex shrink-0 items-center gap-2 sm:gap-3 whitespace-nowrap">
           <Link href="/" className="inline-flex items-center gap-1 text-red-500 font-black text-lg"><Icon name="megaphone" />믹스콜 에디터</Link>
           <span className="max-[359px]:hidden text-gray-300">|</span>
@@ -166,22 +167,23 @@ export default function MyPage() {
           <NotificationBell />
           <span className="hidden sm:block min-w-0 truncate text-xs text-gray-500">{user?.email}</span>
           <button onClick={handleLogout}
-            className="shrink-0 whitespace-nowrap text-xs px-3 py-1.5 rounded border border-gray-200 text-gray-500 hover:text-gray-700">
+            className="shrink-0 whitespace-nowrap text-xs px-3 py-1.5 rounded-lg border border-gray-200 text-gray-500 hover:text-gray-700">
             로그아웃</button>
+        </div>
         </div>
       </header>
 
       <main className="max-w-2xl mx-auto px-4 py-6">
         {/* 탭 */}
-        <div className="flex gap-1 mb-4 bg-gray-100 rounded-lg p-1">
+        <div className="flex gap-1 mb-4 bg-gray-100 rounded-[10px] p-1">
           <button
             onClick={() => changeView({ tab: 'my' })}
-            className={`flex-1 text-sm py-1.5 rounded-md transition-colors ${tab === 'my' ? 'bg-white text-gray-800 font-medium shadow-sm' : 'text-gray-500'}`}>
+            className={`flex-1 text-sm py-1.5 rounded-md transition-colors ${tab === 'my' ? 'bg-white text-gray-800 font-medium' : 'text-gray-500'}`}>
             내 콜표 {sheets.length > 0 && `(${visibleSheets.length})`}
           </button>
           <button
             onClick={() => changeView({ tab: 'bookmarks' })}
-            className={`flex-1 inline-flex items-center justify-center gap-1 text-sm py-1.5 rounded-md transition-colors ${tab === 'bookmarks' ? 'bg-white text-gray-800 font-medium shadow-sm' : 'text-gray-500'}`}>
+            className={`flex-1 inline-flex items-center justify-center gap-1 text-sm py-1.5 rounded-md transition-colors ${tab === 'bookmarks' ? 'bg-white text-gray-800 font-medium' : 'text-gray-500'}`}>
             <Icon name="bookmark" />
             <span>북마크 {bookmarks.length > 0 && `(${visibleBookmarks.length})`}</span>
           </button>
@@ -191,7 +193,7 @@ export default function MyPage() {
         {(showSearch || tab === 'my') && (
           <div className="flex items-center justify-end gap-2 mb-3">
             {showSearch && (
-              <div className="flex-1 min-w-0 flex items-center bg-white border border-gray-200 rounded-lg shadow-sm focus-within:border-gray-400">
+              <div className="field-focus flex-1 min-w-0 flex items-center bg-white border border-gray-300 rounded-lg focus-within:border-gray-500">
                 <input
                   value={query}
                   onChange={e => changeView({ query: e.target.value })}
@@ -239,7 +241,7 @@ export default function MyPage() {
             <div className="flex flex-col gap-3">
               {visibleSheets.map(sheet => (
                 <div key={sheet.id}
-                  className="bg-white rounded-xl border border-gray-100 shadow-sm p-4">
+                  className="bg-white rounded-[21px] border border-gray-100 p-4">
                   <div className="flex items-center justify-between">
                   <div className="flex-1 min-w-0">
                     {/* 비공개 콜표는 공개 화면이 없어서 에디터로 연다 */}
@@ -250,11 +252,11 @@ export default function MyPage() {
                         </span>
                         {sheet.userId !== user?.id && <span className="text-xs text-blue-700">공동 편집</span>}
                       </div>
-                      {sheet.artistName && <p className="text-xs text-gray-400 mt-1 truncate">{sheet.artistName}</p>}
+                      {sheet.artistName && <p className="text-xs text-gray-600 mt-1 truncate">{sheet.artistName}</p>}
                       <p className={`font-medium text-gray-800 truncate ${sheet.artistName ? '' : 'mt-1'}`}>
                         {sheet.songTitle || '제목 없음'}
                       </p>
-                      <p className="text-xs text-gray-400 mt-0.5">
+                      <p className="text-xs text-gray-600 mt-0.5">
                         {new Date(sheet.updatedAt).toLocaleDateString('ko-KR')}
                       </p>
                     </Link>
@@ -262,10 +264,10 @@ export default function MyPage() {
                   </div>
                   <div className="flex gap-2 ml-3 shrink-0">
                     <button onClick={() => router.push(`/editor?id=${sheet.id}`)}
-                      className="text-xs px-3 py-1.5 rounded border border-gray-200 text-gray-500 hover:text-gray-700">
+                      className="touch-command text-xs px-3 py-1.5 rounded border border-gray-200 text-gray-600 hover:text-gray-700">
                       편집</button>
                     {sheet.userId === user?.id && <button onClick={() => handleDelete(sheet.id)}
-                      className="text-xs px-3 py-1.5 rounded border border-red-100 text-red-400 hover:text-red-600">
+                      className="touch-command text-xs px-3 py-1.5 rounded border border-red-200 text-red-700 hover:bg-red-50 active:bg-red-100">
                       삭제</button>}
                   </div>
                   </div>
@@ -284,21 +286,21 @@ export default function MyPage() {
             <div className="flex flex-col gap-3">
               {visibleBookmarks.map(bookmark => (
                 <div key={bookmark.id}
-                  className="bg-white rounded-xl border border-gray-100 shadow-sm p-4 flex items-center justify-between">
+                  className="bg-white rounded-[21px] border border-gray-100 p-4 flex items-center justify-between">
                   <div className="flex-1 min-w-0">
                     <Link href={`/sheet/${bookmark.sheetId}`} className="block">
                       {bookmark.sheet.artistName && (
-                        <p className="text-xs text-gray-400">{bookmark.sheet.artistName}</p>
+                        <p className="text-xs text-gray-600">{bookmark.sheet.artistName}</p>
                       )}
                       <p className="font-medium text-gray-800 truncate">
                         {bookmark.sheet.songTitle || '제목 없음'}
                       </p>
                       <div className="flex items-center gap-2 mt-0.5">
-                        <p className="text-xs text-gray-300">
+                        <p className="text-xs text-gray-600">
                           {new Date(bookmark.sheet.updatedAt).toLocaleDateString('ko-KR')}
                         </p>
                         {bookmark.sheet.user?.nickname && (
-                          <p className="text-xs text-gray-400">by {bookmark.sheet.user.nickname}</p>
+                          <p className="text-xs text-gray-600">by {bookmark.sheet.user.nickname}</p>
                         )}
                         {bookmark.sheet._count.likes > 0 && (
                           <p className="flex items-center gap-1 text-xs text-red-400"><Icon name="heart" />{bookmark.sheet._count.likes}</p>
@@ -309,7 +311,7 @@ export default function MyPage() {
                   </div>
                   <button
                     onClick={() => handleRemoveBookmark(bookmark.sheetId)}
-                    className="inline-flex items-center gap-1 text-xs px-3 py-1.5 rounded border border-gray-200 text-gray-400 hover:text-red-400 ml-3 shrink-0">
+                    className="touch-command inline-flex items-center gap-1 text-xs px-3 py-1.5 rounded border border-gray-200 text-gray-600 hover:text-red-600 ml-3 shrink-0">
                     <Icon name="bookmark" />해제</button>
                 </div>
               ))}

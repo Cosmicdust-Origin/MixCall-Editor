@@ -48,7 +48,7 @@ export default function CollaboratorManager({ sheetId, compact = false }: { shee
   return (
     <section className={compact ? 'mt-2 border-t border-gray-100 pt-2' : 'mb-4 border-b border-gray-200 pb-3'}>
       <button type="button" aria-expanded={open}
-        className="rounded border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-700"
+        className="rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-700"
         onClick={() => { setOpen(!open); if (!open && !busy) void request() }}>
         공동 편집자 초대
       </button>
@@ -56,17 +56,17 @@ export default function CollaboratorManager({ sheetId, compact = false }: { shee
         <div className="mt-2 grid gap-2">
           <div className="flex flex-wrap gap-2">
             <button type="button" disabled={busy} onClick={() => void request('create')}
-              className="rounded bg-gray-900 px-3 py-2 text-xs text-white disabled:opacity-40">
+              className="rounded-lg bg-gray-900 px-3 py-2 text-xs text-white disabled:opacity-40">
               {expiresAt ? '새 링크 만들기' : '초대 링크 만들기'}
             </button>
             {expiresAt && <button type="button" disabled={busy} onClick={() => void request('cancel')}
-              className="rounded border border-gray-200 px-3 py-2 text-xs text-gray-700 disabled:opacity-40">링크 취소</button>}
+              className="rounded-lg border border-gray-200 px-3 py-2 text-xs text-gray-700 disabled:opacity-40">링크 취소</button>}
           </div>
           {expiresAt && <p className="text-xs text-gray-600">한 번만 쓸 수 있고, {new Date(expiresAt).toLocaleString('ko-KR')}에 만료돼요</p>}
           {link && <div className="flex flex-wrap gap-2">
             <input aria-label="공동 편집 초대 링크" readOnly value={link} onFocus={event => event.currentTarget.select()}
-              className="min-w-36 flex-1 rounded border border-gray-300 px-2 py-1 text-xs" />
-            <button type="button" className="rounded border border-gray-200 px-2 py-1 text-xs" onClick={async () => {
+              className="min-w-36 flex-1 rounded-lg border border-gray-300 px-2 py-1 text-xs" />
+            <button type="button" className="rounded-lg border border-gray-200 px-2 py-1 text-xs" onClick={async () => {
               try {
                 await navigator.clipboard.writeText(link)
                 setMessage('초대 링크를 복사했어요.')
@@ -83,7 +83,7 @@ export default function CollaboratorManager({ sheetId, compact = false }: { shee
                 <span className="min-w-0 flex-1 break-all text-gray-800">{person.user.nickname || person.userId}</span>
                 <span className="shrink-0 text-gray-500">편집 가능</span>
                 <button type="button" disabled={busy} onClick={() => void request('revoke', person.userId)}
-                  className="shrink-0 rounded border border-red-200 px-2 py-1 text-red-600 disabled:opacity-40">
+                  className="shrink-0 rounded-lg border border-red-200 px-2 py-1 text-red-600 disabled:opacity-40">
                   권한 회수
                 </button>
               </li>

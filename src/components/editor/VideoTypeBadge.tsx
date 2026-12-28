@@ -14,7 +14,7 @@ export default function VideoTypeBadge({ type }: { type: VideoType | null }) {
   const { icon, label, iconOnly, style } = BADGE[type ?? 'other']
   return (
     <span className={`inline-flex items-center gap-1 min-h-[22px] text-xs px-1.5 py-0.5 rounded border shrink-0 ${style}`}>
-      <Icon name={icon} inherit />
+      <Icon name={icon} />
       <span className={iconOnly ? 'sr-only' : undefined}>{label}</span>
     </span>
   )

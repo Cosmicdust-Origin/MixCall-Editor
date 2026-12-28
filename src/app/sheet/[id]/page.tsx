@@ -78,9 +78,9 @@ export default async function SheetPage({ params, searchParams }: {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <header className="bg-white border-b border-gray-200 shadow-sm px-4 py-3">
+      <header className="bg-white border-b border-gray-200 px-4 py-3">
         {/* 좁은 화면: 첫 줄에 로고, 알림, 만들기. 둘째 줄에 이 콜표에 대한 버튼 */}
-        <div className="max-w-2xl mx-auto flex flex-wrap items-center justify-between gap-2 whitespace-nowrap">
+        <div className="max-w-160 mx-auto flex flex-wrap items-center justify-between gap-2 whitespace-nowrap">
           <Link href="/" className="inline-flex items-center gap-1 text-red-500 font-black text-lg"><Icon name="megaphone" />믹스콜 에디터</Link>
           <div className="order-last sm:order-none w-full sm:w-auto sm:ml-auto flex items-center justify-end gap-2">
             {isDevSnapshot ? (
@@ -105,9 +105,9 @@ export default async function SheetPage({ params, searchParams }: {
         </div>
       </header>
 
-      <main className="max-w-2xl mx-auto px-3 sm:px-4 py-6">
+      <main className="max-w-2xl mx-auto px-4 py-6">
         <div className="mb-4">
-          {sheet.artistName && <p className="text-gray-400 text-sm">{sheet.artistName}</p>}
+          {sheet.artistName && <p className="text-gray-600 text-sm">{sheet.artistName}</p>}
           <div className="flex items-start gap-2">
             <div className="flex flex-1 min-w-0 items-center gap-2">
               <h2 className="min-w-0 break-words text-gray-900 font-bold text-2xl">{sheet.songTitle || '제목 없음'}</h2>
@@ -123,11 +123,11 @@ export default async function SheetPage({ params, searchParams }: {
             </div>
             {!isDevSnapshot && <SheetEditLink sheetId={id} ownerId={sheet.userId} />}
           </div>
-          <p className="text-xs text-gray-300 mt-1">
+          <p className="text-xs text-gray-600 mt-1">
             {new Date(sheet.updatedAt).toLocaleDateString('ko-KR')} 업데이트
           </p>
           {sheet.user.nickname && (
-            <p className="text-xs text-gray-400 mt-0.5">by {sheet.user.nickname}</p>
+            <p className="text-xs text-gray-600 mt-0.5">by {sheet.user.nickname}</p>
           )}
           {isDevSnapshot ? (
             tags.length > 0 && (
@@ -167,7 +167,7 @@ export default async function SheetPage({ params, searchParams }: {
           </div>
         </div>
 
-        <div className="bg-white rounded-xl px-3 py-5 sm:p-6 shadow border border-gray-100 font-sans">
+        <div className="bg-white rounded-xl px-3 py-5 sm:p-6 border border-gray-100 font-sans">
           <SheetBlocks blocks={blocks} referenceVideos={referenceVideos} view={view} />
         </div>
 

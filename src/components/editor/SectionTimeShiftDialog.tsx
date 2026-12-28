@@ -20,7 +20,7 @@ export default function SectionTimeShiftDialog({ mode, suggested, count, fromLab
 
   return (
     <div className="fixed inset-0 z-[95] bg-black/40 px-4 flex items-center justify-center" role="dialog" aria-modal="true" aria-labelledby="time-shift-dialog-title">
-      <div className="w-full max-w-md rounded-2xl bg-white p-5 shadow-xl">
+      <div className="w-full max-w-md rounded-2xl bg-white p-5 floating-surface max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain">
         <h2 id="time-shift-dialog-title" className="font-bold text-gray-900">
           {mode === 'replaced' ? '참고영상이 바뀌었어요' : '구간 시각 일괄 이동'}
         </h2>

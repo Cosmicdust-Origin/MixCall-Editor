@@ -220,15 +220,15 @@ export default function LyricBlockComp({ block, language, pasteMode, onChange, o
                   <button
                     type="button"
                     onClick={() => onSplit(idx + 1)}
-                    className="relative inline-flex items-center gap-1 bg-white border border-gray-400 rounded-full text-xs px-2.5 py-0.5 text-gray-600 hover:text-red-500 hover:border-red-300 transition-colors shadow-sm z-10">
+                    className="relative inline-flex items-center gap-1 bg-white border border-gray-400 rounded-full text-xs px-2.5 py-0.5 text-gray-600 hover:text-red-500 hover:border-red-300 transition-colors z-10">
                     <Icon name="scissors" />분리
                   </button>
                   <button
                     type="button"
                     aria-label="위아래 두 줄을 한 줄로 잇기"
                     onClick={() => joinLines(idx)}
-                    className="relative inline-flex items-center gap-1 bg-white border border-gray-400 rounded-full text-xs px-2.5 py-0.5 text-gray-600 hover:text-blue-500 hover:border-blue-300 transition-colors shadow-sm z-10">
-                    <Icon name="link" inherit />잇기
+                    className="relative inline-flex items-center gap-1 bg-white border border-gray-400 rounded-full text-xs px-2.5 py-0.5 text-gray-600 hover:text-blue-500 hover:border-blue-300 transition-colors z-10">
+                    <Icon name="link" />잇기
                   </button>
                 </div>
               </div>

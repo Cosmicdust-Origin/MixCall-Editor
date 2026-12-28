@@ -97,7 +97,7 @@ export default function QuickInsertBar() {
 
   return (
     // sticky 헤더 바로 아래에 겹쳐 띄워, 나타날 때 본문이 밀리지 않게 한다.
-    <div className="absolute inset-x-0 top-full flex items-center gap-1 overflow-x-auto border-b border-gray-200 bg-white/95 px-4 py-2 shadow-sm backdrop-blur" role="toolbar" aria-label="빠른 입력">
+    <div className="absolute inset-x-0 top-full mx-auto flex max-w-2xl items-center gap-1 overflow-x-auto bg-white/95 px-4 py-2 floating-surface overscroll-x-contain backdrop-blur" role="toolbar" aria-label="빠른 입력">
       {ITEMS.map(item => (
         <button
           key={item.key}

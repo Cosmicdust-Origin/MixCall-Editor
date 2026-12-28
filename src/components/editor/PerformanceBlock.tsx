@@ -51,7 +51,7 @@ export default function PerformanceBlockComp({ block, onChange, ...wrapperProps 
                   ? 'bg-purple-500 border-purple-500 text-white'
                   : 'border-purple-200 text-purple-400 hover:bg-purple-50'
               }`}>
-              <Icon name={TYPE_ICON[t]} inherit={block.performanceType === t} />{t}
+              <Icon name={TYPE_ICON[t]} filled={block.performanceType === t} />{t}
             </button>
           ))}
         </div>
@@ -62,7 +62,7 @@ export default function PerformanceBlockComp({ block, onChange, ...wrapperProps 
             value={block.customLabel ?? ''}
             onChange={e => onChange({ ...block, customLabel: e.target.value })}
             placeholder="직접 입력 (예: 사이다, 점프)"
-            className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-gray-700 text-sm outline-none focus:border-purple-300 placeholder:text-gray-300 shadow-sm"
+            className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-gray-700 text-sm outline-none focus:border-purple-300 placeholder:text-gray-300"
           />
         )}
 

@@ -90,9 +90,9 @@ export default function NotificationBell() {
         onClick={() => (open ? close() : openPanel())}
         aria-label={unreadCount > 0 ? `알림, 안 읽음 ${unreadCount}개` : '알림'}
         aria-expanded={open}
-        className="relative w-9 h-9 flex items-center justify-center rounded-lg border border-gray-200 text-base hover:border-gray-400 transition-colors"
+        className="relative w-9 h-9 flex items-center justify-center rounded-lg border border-gray-200 text-base text-gray-600 hover:border-gray-400 active:bg-gray-100 transition-colors"
       >
-        <Icon name="bell" />
+        <Icon name="bell" filled={open} />
         {unreadCount > 0 && (
           <span aria-hidden="true"
             className="absolute -top-1.5 -right-1.5 min-w-5 h-5 px-1 flex items-center justify-center rounded-full bg-red-600 text-white text-[11px] font-bold leading-none">
@@ -106,7 +106,7 @@ export default function NotificationBell() {
           role="region"
           aria-label="알림"
           style={{ '--panel-top': `${panelTop}px` } as CSSProperties}
-          className="fixed inset-x-3 top-[var(--panel-top)] z-[60] max-h-[calc(100dvh-var(--panel-top)-12px)] overflow-y-auto overscroll-contain rounded-xl border border-gray-200 bg-white text-left shadow-lg sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-80 sm:max-h-[70vh]"
+          className="fixed inset-x-3 top-[var(--panel-top)] z-[60] max-h-[calc(100dvh-var(--panel-top)-12px)] overflow-y-auto overscroll-contain rounded-xl bg-white text-left floating-surface sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-80 sm:max-h-[70vh]"
         >
           {items.length === 0 ? (
             <p className="p-4 text-sm text-center text-gray-600 break-keep">
@@ -114,7 +114,7 @@ export default function NotificationBell() {
                 ? '불러오는 중…'
                 : failed || !data
                   ? '알림을 불러오지 못했어요. 잠시 후 다시 열어주세요.'
-                  : '아직 알림이 없어요'}
+                  : '아직 알림이 없어요. 새 댓글과 답글이 여기에 표시돼요.'}
             </p>
           ) : (
             <ul className="divide-y divide-gray-100">

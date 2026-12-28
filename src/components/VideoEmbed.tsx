@@ -49,11 +49,11 @@ export default function VideoEmbed({ url, label, compact = false }: VideoEmbedPr
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 text-xs text-red-600 hover:text-red-700
-                       bg-red-50 border border-red-200 rounded px-2 py-1 transition-colors"
+                       bg-red-50 border border-red-200 rounded ps-1.5 pe-2 py-1 transition-colors"
           >
-            <YouTubeIcon />
+            <Icon name="youtube" />
             <span className="truncate max-w-[200px]">{url}</span>
-            <ExternalLinkIcon />
+            <Icon name="external" />
           </a>
         ) : (
           <div className="relative w-full" style={{ paddingTop: '56.25%' }}>
@@ -86,11 +86,11 @@ export default function VideoEmbed({ url, label, compact = false }: VideoEmbedPr
           rel="noopener noreferrer"
           aria-label={label ? `${label} X 링크 열기` : 'X 링크 열기'}
           className="inline-flex items-center gap-2 text-xs text-sky-600 hover:text-sky-700
-                     bg-sky-50 border border-sky-200 rounded px-2 py-1 transition-colors"
+                     bg-sky-50 border border-sky-200 rounded ps-1.5 pe-2 py-1 transition-colors"
         >
-          <XIcon />
+          <Icon name="x" />
           <span className="truncate max-w-[240px]">{url}</span>
-          <ExternalLinkIcon />
+          <Icon name="external" />
         </a>
       </div>
     );
@@ -108,37 +108,11 @@ export default function VideoEmbed({ url, label, compact = false }: VideoEmbedPr
         target="_blank"
         rel="noopener noreferrer"
         className="inline-flex items-center gap-2 text-xs text-gray-600 hover:text-gray-700
-                   bg-gray-100 border border-gray-200 rounded px-2 py-1 transition-colors"
+                   bg-gray-100 border border-gray-200 rounded ps-2 pe-1.5 py-1 transition-colors"
       >
         <span className="truncate max-w-[240px]">{url}</span>
-        <ExternalLinkIcon />
+        <Icon name="external" />
       </a>
     </div>
-  );
-}
-
-function YouTubeIcon() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-      <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2C0 8.1 0 12 0 12s0 3.9.6 5.8a3 3 0 0 0 2.1 2.1c1.9.6 9.3.6 9.3.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1C24 15.9 24 12 24 12s0-3.9-.5-5.8zM9.7 15.5V8.5l6.3 3.5-6.3 3.5z"/>
-    </svg>
-  );
-}
-
-function XIcon() {
-  return (
-    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
-      <path d="M18.3 5.7L13.1 12l5.2 6.3h-2.4L12 13.3l-3.9 5H5.7l5.2-6.3L5.7 5.7h2.4l3.7 4.6 3.7-4.6h2.8z"/>
-    </svg>
-  );
-}
-
-function ExternalLinkIcon() {
-  return (
-    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
-      <polyline points="15,3 21,3 21,9"/>
-      <line x1="10" y1="14" x2="21" y2="3"/>
-    </svg>
   );
 }

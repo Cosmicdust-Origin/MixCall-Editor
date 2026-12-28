@@ -136,7 +136,7 @@ export default function Comments({ sheetId }: { sheetId: string }) {
       {/* 댓글 목록 */}
       <div className="flex flex-col gap-4 mb-6">
         {comments.map(comment => (
-          <div key={comment.id} className="bg-white rounded-xl border border-gray-100 shadow-sm p-4">
+          <div key={comment.id} className="bg-white rounded-xl border border-gray-100 p-4">
             {/* 댓글 본문 */}
             <div className="flex items-start justify-between gap-2">
               <div className="flex-1">
@@ -222,7 +222,7 @@ export default function Comments({ sheetId }: { sheetId: string }) {
             onChange={e => setInput(e.target.value)}
             onKeyDown={e => e.key === 'Enter' && handleSubmit()}
             placeholder="댓글을 입력하세요..."
-            className="flex-1 border border-gray-200 rounded-lg px-4 py-2.5 text-sm outline-none focus:border-gray-400 text-gray-800 bg-white shadow-sm"
+            className="flex-1 border border-gray-200 rounded-lg px-4 py-2.5 text-sm outline-none focus:border-gray-400 text-gray-800 bg-white"
           />
           <button
             onClick={handleSubmit}

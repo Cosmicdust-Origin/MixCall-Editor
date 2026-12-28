@@ -17,7 +17,7 @@ import { getBlockNote } from '@/lib/blockNote'
 import { EDITOR_MODE_KEY, EditorMode, documentUsesAdvanced } from '@/lib/editorMode'
 import { getSheetSectionVideo } from '@/lib/video'
 import { countShiftableSections, shiftSectionTimes } from '@/lib/sectionTimeShift'
-import { PasteMode, trimBlankLyricLines } from '@/lib/lyricLines'
+import { isBlankLyricLine, PasteMode, trimBlankLyricLines } from '@/lib/lyricLines'
 import { ChangeKind, useEditorHistory } from '@/lib/useEditorHistory'
 import { supabase } from '@/lib/supabase'
 import { useRouter } from 'next/navigation'
@@ -748,7 +748,7 @@ export default function EditorPage() {
     <div className="min-h-screen bg-gray-50 text-gray-900">
       {pendingDrafts.length > 0 && (
         <div className="fixed inset-0 z-[100] bg-black/40 px-4 flex items-center justify-center" role="dialog" aria-modal="true" aria-labelledby="draft-dialog-title">
-          <div className="w-full max-w-md max-h-[85dvh] overflow-y-auto rounded-2xl bg-white p-5 shadow-xl">
+          <div className="w-full max-w-md max-h-[85dvh] overflow-y-auto overscroll-contain rounded-2xl bg-white p-5 floating-surface">
             <h2 id="draft-dialog-title" className="font-bold text-gray-900">
               임시저장된 수정본이 {pendingDrafts.length > 1 ? `${pendingDrafts.length}개 ` : ''}있습니다
             </h2>
@@ -803,7 +803,7 @@ export default function EditorPage() {
 
       {languageSwitch && (
         <div className="fixed inset-0 z-[90] bg-black/40 px-4 flex items-center justify-center" role="dialog" aria-modal="true" aria-labelledby="language-dialog-title">
-          <div className="w-full max-w-md rounded-2xl bg-white p-5 shadow-xl">
+          <div className="w-full max-w-md rounded-2xl bg-white p-5 floating-surface max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain">
             <h2 id="language-dialog-title" className="font-bold text-gray-900">
               {languageSwitch.from === 'ko' ? '한국어 내용을 어디에 넣을까요?' : '일본어 가사와 발음을 어떻게 합칠까요?'}
             </h2>
@@ -868,7 +868,8 @@ export default function EditorPage() {
         </div>
       )}
 
-      <header className="sticky top-0 z-50 bg-white border-b border-gray-200 shadow-sm px-4 py-3">
+      <header className="sticky top-0 z-50 bg-white border-b border-gray-200 px-4 py-3">
+        <div className="mx-auto max-w-160">
         {/* 1행: 로고 + 저장/로그인 */}
         <div className="flex items-center justify-between gap-2">
           {/* 좁은 휴대폰에서는 오른쪽 버튼이 화면 밖으로 밀리지 않게 로고를 줄인다 */}
@@ -886,7 +887,7 @@ export default function EditorPage() {
                 onClick={handleSave}
                 disabled={saving || !ready || sheetUnavailable || saveConflict}
                 className="text-xs px-2 sm:px-4 py-1.5 rounded-lg bg-gray-900 text-white hover:bg-gray-700 disabled:opacity-30 transition-colors shrink-0 inline-flex items-center justify-center gap-1">
-                {saving ? '저장 중…' : savedId ? <><Icon name="check" inherit />업데이트</> : '저장'}
+                {saving ? '저장 중…' : savedId ? <><Icon name="check" />업데이트</> : '저장'}
               </button>
             ) : (
               <button
@@ -913,13 +914,13 @@ export default function EditorPage() {
             value={artistName}
             onChange={e => changeArtistName(e.target.value)}
             placeholder="아티스트명"
-            className="flex-1 min-w-0 bg-transparent border-b border-gray-300 text-sm text-gray-700 px-1 py-1 outline-none focus:border-gray-500 placeholder:text-gray-400"
+            className="field-focus flex-1 min-w-0 rounded-lg bg-white border border-gray-300 text-sm text-gray-700 px-2 py-1 focus:border-gray-500"
           />
           <input
             value={songTitle}
             onChange={e => changeSongTitle(e.target.value)}
             placeholder="곡 제목"
-            className="flex-1 min-w-0 bg-transparent border-b border-gray-300 text-sm text-gray-700 px-1 py-1 outline-none focus:border-gray-500 placeholder:text-gray-400"
+            className="field-focus flex-1 min-w-0 rounded-lg bg-white border border-gray-300 text-sm text-gray-700 px-2 py-1 focus:border-gray-500"
           />
         </div>
 
@@ -1027,6 +1028,7 @@ export default function EditorPage() {
         </div>
 
         {editorMode === 'advanced' && <QuickInsertBar />}
+        </div>
       </header>
 
       <main data-quick-insert-scope className="max-w-2xl mx-auto px-4 py-6">
@@ -1042,7 +1044,7 @@ export default function EditorPage() {
         {mode === 'edit' ? (
           <EditorModeProvider value={editorMode === 'advanced'}>
             {/* 곡 메타 카드: 참고영상 + 태그 */}
-            <div className="mb-4 p-3 bg-white rounded-xl border border-gray-200 shadow-sm flex flex-col gap-3">
+            <div className="mb-4 p-3 bg-white rounded-xl border border-gray-200 flex flex-col gap-3">
               <ReferenceVideoManager
                 videos={referenceVideos}
                 onChange={changeReferenceVideos}
@@ -1084,17 +1086,17 @@ export default function EditorPage() {
             <BlockList blocks={blocks} language={language} pasteMode={editorMode === 'advanced' ? pasteMode : 'auto'} mixClipboard={mixClipboard} onCopyMix={setMixClipboard} onChange={trackBlocks} />
             <div className="flex gap-2 mt-4 justify-center flex-wrap">
               <button onClick={() => addBlock('lyric')}
-                className="text-sm px-4 py-2 rounded-lg border border-dashed border-gray-300 text-gray-400 hover:text-gray-600 hover:border-gray-400 transition-colors">
+                className="touch-command text-sm px-4 py-2 rounded-lg border border-dashed border-gray-300 text-gray-600 hover:border-gray-400 transition-colors">
                 + 가사 블록</button>
               <button onClick={() => addBlock('mix')}
-                className="text-sm px-4 py-2 rounded-lg border border-dashed border-red-200 text-red-300 hover:text-red-500 hover:border-red-400 transition-colors">
+                className="touch-command text-sm px-4 py-2 rounded-lg border border-dashed border-red-200 text-red-600 hover:border-red-400 transition-colors">
                 + 믹스 블록</button>
               <button onClick={() => addBlock('interlude')}
-                className="text-sm px-4 py-2 rounded-lg border border-dashed border-blue-200 text-blue-300 hover:text-blue-500 hover:border-blue-400 transition-colors">
+                className="touch-command text-sm px-4 py-2 rounded-lg border border-dashed border-blue-200 text-blue-600 hover:border-blue-400 transition-colors">
                 + 구간</button>
               {editorMode === 'advanced' && (
                 <button onClick={() => addBlock('performance')}
-                  className="text-sm px-4 py-2 rounded-lg border border-dashed border-purple-200 text-purple-300 hover:text-purple-500 hover:border-purple-400 transition-colors">
+                  className="touch-command text-sm px-4 py-2 rounded-lg border border-dashed border-purple-200 text-purple-600 hover:border-purple-400 transition-colors">
                   + 퍼포먼스</button>
               )}
             </div>
@@ -1105,7 +1107,7 @@ export default function EditorPage() {
             )}
           </EditorModeProvider>
         ) : (
-          <Preview blocks={blocks} artistName={artistName} songTitle={songTitle} language={language} referenceVideos={referenceVideos} tags={tags}
+          <Preview blocks={blocks} artistName={artistName} songTitle={songTitle} language={language} referenceVideos={referenceVideos} tags={tags} onBackToEdit={() => changeMode('edit')}
             onBlockChange={updated => trackBlocks(blocks.map(block => block.id === updated.id ? updated : block), 'typing')} />
         )}
       </main>
@@ -1113,14 +1115,21 @@ export default function EditorPage() {
   )
 }
 
-function Preview({ blocks, artistName, songTitle, language, referenceVideos, tags, onBlockChange }: {
+function Preview({ blocks, artistName, songTitle, language, referenceVideos, tags, onBlockChange, onBackToEdit }: {
   blocks: Block[], artistName: string, songTitle: string, language: Language, referenceVideos: ReferenceVideo[], tags: string[]
   onBlockChange: (block: Block) => void
+  onBackToEdit: () => void
 }) {
   const [copied, setCopied] = useState(false)
   const [view, setView] = useState<SheetView>('full')
   const [editingBlockId, setEditingBlockId] = useState<string | null>(null)
   const [phonePreview, setPhonePreview] = useState(false)
+  const isEmpty = !blocks.some(block => {
+    if (block.note?.trim() || block.referenceUrl) return true
+    if (block.type === 'lyric') return block.lines.some(line => !isBlankLyricLine(line))
+    if (block.type === 'mix') return block.text.trim() || block.alternatives?.some(alt => alt.text.trim())
+    return true
+  })
 
   const handleCopy = () => {
     const text = blocks.map(b => {
@@ -1164,13 +1173,13 @@ function Preview({ blocks, artistName, songTitle, language, referenceVideos, tag
           </div>
         )}
         <button onClick={handleCopy}
-          className="ml-auto inline-flex items-center gap-1 text-sm px-3 py-1.5 rounded border border-gray-200 text-gray-500 hover:text-gray-700 transition-colors">
+          className="ml-auto inline-flex items-center gap-1 text-sm px-3 py-1.5 rounded-lg border border-gray-200 text-gray-500 hover:text-gray-700 transition-colors">
           {copied ? <><Icon name="check" />복사됨</> : <><Icon name="clipboard" />텍스트 복사</>}</button>
       </div>
 
       <div className="mb-2 flex justify-end">
         <button type="button" aria-pressed={phonePreview}
-          className={`rounded border px-3 py-1.5 text-xs ${phonePreview ? 'border-gray-900 bg-gray-900 text-white' : 'border-gray-200 bg-white text-gray-600'}`}
+          className={`rounded-lg border px-3 py-1.5 text-xs ${phonePreview ? 'border-gray-900 bg-gray-900 text-white' : 'border-gray-200 bg-white text-gray-600'}`}
           onClick={() => { setPhonePreview(!phonePreview); setEditingBlockId(null) }}>
           휴대폰 모드
         </button>
@@ -1187,7 +1196,7 @@ function Preview({ blocks, artistName, songTitle, language, referenceVideos, tag
       )}
 
       {referenceVideos.length > 0 && (
-        <div className="mb-4 bg-white rounded-xl border border-gray-100 shadow-sm p-4 space-y-4">
+        <div className="mb-4 bg-white rounded-[25px] border border-gray-100 p-4 space-y-4">
           <p className="flex items-center gap-1 text-xs font-medium text-gray-400"><Icon name="film" />참고영상</p>
           {referenceVideos.map((v, i) => (
             <VideoEmbed key={i} url={v.url} label={v.label} compact={false} />
@@ -1216,13 +1225,17 @@ function Preview({ blocks, artistName, songTitle, language, referenceVideos, tag
         </div>
       </div>
 
-      <div className="bg-white rounded-xl px-3 py-5 sheet-wide:p-6 shadow border border-gray-100 font-sans break-words">
+      <div className="bg-white rounded-xl px-3 py-5 sheet-wide:p-6 border border-gray-100 font-sans break-words">
         {(artistName || songTitle) && (
           <div className="mb-4 pb-3 border-b border-gray-100">
             {artistName && <p className="text-gray-400 text-sm">{artistName}</p>}
             {songTitle && <h2 className="text-gray-900 font-bold text-lg">{songTitle}</h2>}
           </div>
         )}
+        {isEmpty && <p className="mb-3 text-sm text-gray-600">
+          표시할 내용이 없어요.{' '}
+          <button type="button" onClick={onBackToEdit} className="font-medium text-gray-900 underline underline-offset-2">편집으로 돌아가기</button>
+        </p>}
         <SheetBlocks blocks={blocks} referenceVideos={referenceVideos} view={view}
           renderBlockEditor={phonePreview ? undefined : block => {
             const editing = editingBlockId === block.id

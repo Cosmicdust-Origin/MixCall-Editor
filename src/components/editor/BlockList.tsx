@@ -209,7 +209,7 @@ export default function BlockList({ blocks, language, pasteMode, mixClipboard, o
                   type="button"
                   aria-label="위 가사 블록과 합치기"
                   onClick={() => mergeWithPrev(block.id)}
-                  className="relative inline-flex items-center gap-1 bg-white border border-gray-400 rounded-full text-xs px-2.5 py-0.5 text-gray-600 hover:text-blue-500 hover:border-blue-300 transition-colors shadow-sm z-10"
+                  className="relative inline-flex items-center gap-1 bg-white border border-gray-400 rounded-full text-xs px-2.5 py-0.5 text-gray-600 hover:text-blue-500 hover:border-blue-300 transition-colors z-10"
                 >
                   <Icon name="up" />합치기
                 </button>

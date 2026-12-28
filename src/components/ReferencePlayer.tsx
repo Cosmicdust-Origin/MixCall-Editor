@@ -120,7 +120,7 @@ export default function ReferencePlayer({ videos }: { videos: ReferenceVideo[] }
       <div ref={sentinelRef} aria-hidden="true" />
       <div
         data-pinned-player={pinned ? '' : undefined}
-        className={`mb-4 bg-white rounded-xl border border-gray-100 shadow-sm p-3 ${pinned ? 'sticky top-0 z-30' : ''} ${isStuck ? 'shadow-md' : ''}`}
+        className={`mb-4 bg-white rounded-[21px] p-3 ${pinned ? 'sticky top-0 z-30' : ''} ${isStuck ? 'floating-surface' : 'border border-gray-100'}`}
       >
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mb-2">
           <p className="flex items-center gap-1 text-xs font-medium text-gray-400"><Icon name="film" />참고영상</p>
