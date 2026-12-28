@@ -6,7 +6,7 @@ export const SECTION_GROUPS: { category: SectionCategory; name: string; labels: 
   { category: 'instrumental', name: '연주', labels: ['전주', '간주', '간주 1', '간주 2', '아웃트로', '엔딩'] },
   { category: 'verse', name: '절', labels: ['1절', '2절', 'A1', 'B1', 'A2', 'B2'] },
   { category: 'chorus', name: '사비', labels: ['사비', '사비1', '사비2', '오치사비', '라스사비'] },
-  { category: 'bridge', name: '기타', labels: ['브릿지', 'C멜로', '나마콜'] },
+  { category: 'bridge', name: '기타', labels: ['브릿지', 'C'] },
 ]
 
 // "더보기" 앞에 항상 보여 줄 라벨
@@ -18,7 +18,7 @@ export const ALL_SECTION_LABELS = SECTION_GROUPS.flatMap(group => group.labels)
 export function getSectionCategory(label: string): SectionCategory {
   const text = label.trim()
   if (/나마콜|생콜/.test(text)) return 'namacall'
-  if (/브릿지|bridge|\bbri\.?|c\s*멜로|c\s*메로|^c\d|댄브|댄스\s*브레이크/i.test(text)) return 'bridge'
+  if (/브릿지|bridge|\bbri\.?|c\s*멜로|c\s*메로|^c(?:$|\d)|댄브|댄스\s*브레이크/i.test(text)) return 'bridge'
   // 프리코러스는 사비보다 먼저 걸러서 절로 본다
   if (/프리\s*코러스|pre-?chorus/i.test(text)) return 'verse'
   if (/사비|코러스|chorus|(^|[^a-z])(l\.?|o\.?|oc)?sb\d*/i.test(text)) return 'chorus'

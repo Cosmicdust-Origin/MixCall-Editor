@@ -1,5 +1,13 @@
 @import "tailwindcss";
 
+@custom-variant sheet-wide {
+  @media (min-width: 40rem) {
+    &:not([data-phone-preview] *) {
+      @slot;
+    }
+  }
+}
+
 :root {
   --background: #ffffff;
   --foreground: #171717;

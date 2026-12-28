@@ -7,6 +7,8 @@ import ReferenceVideoManager from '@/components/editor/ReferenceVideoManager'
 import TagInput from '@/components/editor/TagInput'
 import SectionTimeShiftDialog from '@/components/editor/SectionTimeShiftDialog'
 import QuickInsertBar from '@/components/editor/QuickInsertBar'
+import PreviewBlockFields from '@/components/editor/PreviewBlockFields'
+import CollaboratorManager from '@/components/editor/CollaboratorManager'
 import { EditorModeProvider } from '@/components/editor/EditorModeContext'
 import VideoEmbed from '@/components/VideoEmbed'
 import SheetBlocks from '@/components/SheetBlocks'
@@ -43,6 +45,7 @@ type LocalDraft = {
   version: 1
   sheetId: string | null
   savedAt: string
+  revision?: number
   document: EditorDocument
 }
 
@@ -81,6 +84,10 @@ export default function EditorPage() {
   const [isPublic, setIsPublic] = useState(false)
   const [saving, setSaving] = useState(false)
   const [savedId, setSavedId] = useState<string | null>(null)
+  const [revision, setRevision] = useState<number | null>(null)
+  const [sheetRole, setSheetRole] = useState<'owner' | 'editor' | null>(null)
+  const [sheetUnavailable, setSheetUnavailable] = useState(false)
+  const [saveConflict, setSaveConflict] = useState(false)
   const [user, setUser] = useState<User | null>(null)
   const [songLang, setSongLang] = useState<'ko' | 'jp' | null>(null)
   const [referenceVideos, setReferenceVideos] = useState<ReferenceVideo[]>([])
@@ -106,7 +113,7 @@ export default function EditorPage() {
   const guardActiveRef = useRef(false)
   const allowNextPopRef = useRef(false)
   const pendingNavigationRef = useRef<(() => void) | null>(null)
-  const shortcutRef = useRef<{ undo: () => void, redo: () => void, mode: 'edit' | 'preview' } | null>(null)
+  const shortcutRef = useRef<{ undo: () => void, redo: () => void } | null>(null)
   // 편집/미리보기를 오갈 때 보던 위치를 유지하기 위한 기록
   const lastBlockIdRef = useRef<string | null>(null)
   const editScrollYRef = useRef(0)
@@ -224,7 +231,9 @@ export default function EditorPage() {
       if (cancelled) return
 
       setUser(session?.user ?? null)
-      const id = new URLSearchParams(window.location.search).get('id')
+      const params = new URLSearchParams(window.location.search)
+      const id = params.get('id')
+      const latest = params.get('latest') === '1'
       let loadedDocument: EditorDocument = {
         artistName: '',
         songTitle: '',
@@ -236,9 +245,11 @@ export default function EditorPage() {
         tags: [],
       }
 
+      let loadedRevision: number | undefined
+      if (id && !session) setSheetUnavailable(true)
       if (id && session) {
         try {
-          const response = await fetch(`/api/sheets/${id}`, {
+          const response = await fetch(`/api/sheets/${encodeURIComponent(id)}?edit=1`, {
             headers: { Authorization: `Bearer ${session.access_token}` },
           })
           const data = await response.json()
@@ -255,7 +266,11 @@ export default function EditorPage() {
             tags: (data.tags ?? []).map((tag: SheetTagResponse) => tag.tag.name),
           }
           setSavedId(id)
+          loadedRevision = data.revision
+          setRevision(data.revision)
+          setSheetRole(data.role)
         } catch (error) {
+          setSheetUnavailable(true)
           setSaveMessage(error instanceof Error ? error.message : '콜표를 불러오지 못했습니다.')
         }
       }
@@ -314,7 +329,7 @@ export default function EditorPage() {
       }
 
       try {
-        const storedDraft = localStorage.getItem(getDraftKey(id))
+        const storedDraft = !latest && (!id || loadedRevision !== undefined) ? localStorage.getItem(getDraftKey(id)) : null
         if (storedDraft) {
           const draft = JSON.parse(storedDraft) as LocalDraft
           if (
@@ -473,7 +488,7 @@ export default function EditorPage() {
 
   // 단축키 핸들러가 항상 최신 문서를 쓰도록 매 렌더 후 갱신한다.
   useEffect(() => {
-    shortcutRef.current = { undo: handleUndo, redo: handleRedo, mode }
+    shortcutRef.current = { undo: handleUndo, redo: handleRedo }
   })
 
   useEffect(() => {
@@ -482,7 +497,7 @@ export default function EditorPage() {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.isComposing || !(event.ctrlKey || event.metaKey)) return
       const shortcut = shortcutRef.current
-      if (!shortcut || shortcut.mode === 'preview') return
+      if (!shortcut) return
 
       // 입력 칸 안에서는 브라우저 기본 되돌리기를 유지한다
       const target = event.target as HTMLElement | null
@@ -503,13 +518,14 @@ export default function EditorPage() {
   }, [ready])
 
   useEffect(() => {
-    if (!ready || !autoSaveDraft || !isDirty) return
+    if (!ready || sheetUnavailable || !autoSaveDraft || !isDirty) return
 
     const timer = window.setTimeout(() => {
       const draft: LocalDraft = {
         version: 1,
         sheetId: savedId,
         savedAt: new Date().toISOString(),
+        revision: revision ?? undefined,
         document: editorDocument,
       }
       localStorage.setItem(getDraftKey(savedId), JSON.stringify(draft))
@@ -517,7 +533,7 @@ export default function EditorPage() {
     }, 1200)
 
     return () => window.clearTimeout(timer)
-  }, [autoSaveDraft, editorDocument, isDirty, ready, savedId])
+  }, [autoSaveDraft, editorDocument, isDirty, ready, revision, savedId, sheetUnavailable])
 
   const navigateTo = (href: string) => {
     if (dirtyRef.current && !window.confirm(UNSAVED_MESSAGE)) return
@@ -540,7 +556,12 @@ export default function EditorPage() {
 
   const restoreDraft = () => {
     if (!pendingDraft) return
-    applyDocument(pendingDraft.document)
+    applyDocument(sheetRole === 'editor' ? { ...pendingDraft.document, isPublic } : pendingDraft.document)
+    if (savedId && revision !== pendingDraft.revision) {
+      setRevision(pendingDraft.revision ?? null)
+      setSaveConflict(true)
+      setSaveMessage('임시저장 이후 서버의 버전이 달라졌습니다. 최신본과 수정 내용을 비교해 주세요.')
+    }
     history.reset()
     setAutoSaveDraft(true)
     setDraftSavedAt(pendingDraft.savedAt)
@@ -639,6 +660,7 @@ export default function EditorPage() {
   }
 
   const handleSave = async () => {
+    if (!ready || sheetUnavailable || saving || saveConflict) return
     if (!user) { navigateTo('/login'); return }
     setSaving(true)
     setSaveMessage(null)
@@ -652,7 +674,7 @@ export default function EditorPage() {
         response = await fetch(`/api/sheets/${savedId}`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-          body: JSON.stringify(editorDocument),
+          body: JSON.stringify({ ...editorDocument, revision }),
         })
       } else {
         response = await fetch('/api/sheets', {
@@ -663,6 +685,11 @@ export default function EditorPage() {
       }
 
       const data = await response.json()
+      if (response.status === 409) {
+        setSaveConflict(true)
+        setSaveMessage(data.error)
+        return
+      }
       if (!response.ok) throw new Error(data.error || '저장에 실패했습니다.')
 
       const previousDraftKey = getDraftKey(savedId)
@@ -670,9 +697,13 @@ export default function EditorPage() {
       if (!nextSavedId) throw new Error('저장된 콜표 ID를 확인하지 못했습니다.')
 
       setSavedId(nextSavedId)
+      setRevision(data.revision)
+      if (!savedId) setSheetRole('owner')
       setBaseline(serializedDocument)
-      localStorage.removeItem(previousDraftKey)
-      localStorage.removeItem(getDraftKey(nextSavedId))
+      if (new URLSearchParams(window.location.search).get('latest') !== '1') {
+        localStorage.removeItem(previousDraftKey)
+        localStorage.removeItem(getDraftKey(nextSavedId))
+      }
       setDraftSavedAt(null)
       setSaveMessage('저장되었습니다.')
       // 뒤로 가기로 콜표나 목록에 돌아갔을 때 고치기 전 화면이 나오지 않게 한다
@@ -798,7 +829,7 @@ export default function EditorPage() {
         <div className="flex items-center justify-between gap-2">
           <button type="button" onClick={() => navigateTo('/')} className="text-red-500 font-black text-base sm:text-lg shrink-0 inline-flex items-center gap-1"><Icon name="megaphone" />믹스콜 에디터</button>
           <div className="flex items-center gap-1.5 sm:gap-2 ml-auto">
-            {user && (
+            {user && !sheetUnavailable && sheetRole !== 'editor' && (
               <button
                 onClick={togglePublic}
                 className={`text-xs px-2 sm:px-3 py-1.5 rounded-lg border transition-colors shrink-0 inline-flex items-center gap-1 ${isPublic ? 'bg-green-50 border-green-200 text-green-600' : 'border-gray-200 text-gray-400'}`}>
@@ -808,7 +839,7 @@ export default function EditorPage() {
             {user ? (
               <button
                 onClick={handleSave}
-                disabled={saving}
+                disabled={saving || !ready || sheetUnavailable || saveConflict}
                 className="text-xs px-2 sm:px-4 py-1.5 rounded-lg bg-gray-900 text-white hover:bg-gray-700 disabled:opacity-30 transition-colors shrink-0 inline-flex items-center justify-center gap-1">
                 {saving ? '저장 중…' : savedId ? <><Icon name="check" inherit />업데이트</> : '저장'}
               </button>
@@ -890,8 +921,7 @@ export default function EditorPage() {
         </div>
 
         <div className="flex items-center gap-3 mt-2 min-h-5 flex-wrap">
-          {mode === 'edit' && (
-            <div className="flex gap-1">
+          <div className="flex gap-1">
               <button
                 type="button"
                 onClick={handleUndo}
@@ -916,8 +946,7 @@ export default function EditorPage() {
               >
                 <Icon name="redo" />
               </button>
-            </div>
-          )}
+          </div>
           <label className="flex items-center gap-1.5 text-xs text-gray-500 cursor-pointer select-none">
             <input
               type="checkbox"
@@ -946,12 +975,17 @@ export default function EditorPage() {
               {saveMessage}
             </span>
           )}
+          {saveConflict && savedId && (
+            <a href={`/editor?id=${encodeURIComponent(savedId)}&latest=1`} target="_blank" rel="noopener noreferrer"
+              className="text-xs font-medium text-blue-700 underline">최신본 새 탭에서 열기</a>
+          )}
         </div>
 
         {editorMode === 'advanced' && <QuickInsertBar />}
       </header>
 
       <main data-quick-insert-scope className="max-w-2xl mx-auto px-4 py-6">
+        {savedId && sheetRole === 'owner' && mode === 'edit' && <CollaboratorManager key={savedId} sheetId={savedId} />}
         {mode === 'edit' && editorMode === 'basic' && autoBasic && !noticeDismissed && (
           <div className="mb-3 flex items-start gap-2 rounded-xl border border-blue-100 bg-blue-50 px-3 py-2 text-xs text-blue-700">
             <p className="flex-1">
@@ -1026,18 +1060,22 @@ export default function EditorPage() {
             )}
           </EditorModeProvider>
         ) : (
-          <Preview blocks={blocks} artistName={artistName} songTitle={songTitle} language={language} referenceVideos={referenceVideos} tags={tags} />
+          <Preview blocks={blocks} artistName={artistName} songTitle={songTitle} language={language} referenceVideos={referenceVideos} tags={tags}
+            onBlockChange={updated => trackBlocks(blocks.map(block => block.id === updated.id ? updated : block), 'typing')} />
         )}
       </main>
     </div>
   )
 }
 
-function Preview({ blocks, artistName, songTitle, language, referenceVideos, tags }: {
+function Preview({ blocks, artistName, songTitle, language, referenceVideos, tags, onBlockChange }: {
   blocks: Block[], artistName: string, songTitle: string, language: Language, referenceVideos: ReferenceVideo[], tags: string[]
+  onBlockChange: (block: Block) => void
 }) {
   const [copied, setCopied] = useState(false)
   const [view, setView] = useState<SheetView>('full')
+  const [editingBlockId, setEditingBlockId] = useState<string | null>(null)
+  const [phonePreview, setPhonePreview] = useState(false)
 
   const handleCopy = () => {
     const text = blocks.map(b => {
@@ -1085,6 +1123,14 @@ function Preview({ blocks, artistName, songTitle, language, referenceVideos, tag
           {copied ? <><Icon name="check" />복사됨</> : <><Icon name="clipboard" />텍스트 복사</>}</button>
       </div>
 
+      <div className="mb-2 flex justify-end">
+        <button type="button" aria-pressed={phonePreview}
+          className={`rounded border px-3 py-1.5 text-xs ${phonePreview ? 'border-gray-900 bg-gray-900 text-white' : 'border-gray-200 bg-white text-gray-600'}`}
+          onClick={() => { setPhonePreview(!phonePreview); setEditingBlockId(null) }}>
+          휴대폰 모드
+        </button>
+      </div>
+      <div data-phone-preview={phonePreview ? '' : undefined} className={phonePreview ? 'mx-auto w-full max-w-[390px] px-3' : undefined}>
       {tags.length > 0 && (
         <div className="flex flex-wrap gap-1.5 mb-4">
           {tags.map(tag => (
@@ -1105,14 +1151,17 @@ function Preview({ blocks, artistName, songTitle, language, referenceVideos, tag
       )}
 
       <div className="flex justify-end mb-2">
-        <div className="flex rounded-lg border border-gray-200 overflow-hidden bg-white">
+        <div className="flex flex-wrap rounded-lg border border-gray-200 overflow-hidden bg-white">
           {SHEET_VIEW_OPTIONS.map(opt => (
             <button
               key={opt.view}
               type="button"
-              onClick={() => setView(opt.view)}
+              onClick={() => {
+                setView(opt.view)
+                if (opt.view !== 'full') setEditingBlockId(null)
+              }}
               aria-pressed={view === opt.view}
-              className={`text-xs px-2.5 sm:px-3 py-1.5 transition-colors whitespace-nowrap ${
+              className={`text-xs px-2.5 sheet-wide:px-3 py-1.5 transition-colors whitespace-nowrap ${
                 view === opt.view ? 'bg-gray-800 text-white' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'
               }`}
             >
@@ -1122,14 +1171,34 @@ function Preview({ blocks, artistName, songTitle, language, referenceVideos, tag
         </div>
       </div>
 
-      <div className="bg-white rounded-xl px-3 py-5 sm:p-6 shadow border border-gray-100 font-sans">
+      <div className="bg-white rounded-xl px-3 py-5 sheet-wide:p-6 shadow border border-gray-100 font-sans break-words">
         {(artistName || songTitle) && (
           <div className="mb-4 pb-3 border-b border-gray-100">
             {artistName && <p className="text-gray-400 text-sm">{artistName}</p>}
             {songTitle && <h2 className="text-gray-900 font-bold text-lg">{songTitle}</h2>}
           </div>
         )}
-        <SheetBlocks blocks={blocks} referenceVideos={referenceVideos} view={view} />
+        <SheetBlocks blocks={blocks} referenceVideos={referenceVideos} view={view}
+          renderBlockEditor={phonePreview ? undefined : block => {
+            const editing = editingBlockId === block.id
+            return {
+              control: (
+                <button
+                  type="button"
+                  onClick={() => setEditingBlockId(editing ? null : block.id)}
+                  aria-label={editing ? '블록 편집 닫기' : '블록 텍스트 편집'}
+                  aria-expanded={editing}
+                  title={editing ? '편집 닫기' : '텍스트 편집'}
+                  className="absolute right-0 top-0 flex size-8 items-center justify-center rounded border border-gray-200 bg-white"
+                >
+                  <Icon name={editing ? 'check' : 'pencil'} />
+                </button>
+              ),
+              fields: editing ? <PreviewBlockFields block={block} language={language} onChange={onBlockChange} /> : undefined,
+            }
+          }}
+        />
+      </div>
       </div>
     </div>
   )

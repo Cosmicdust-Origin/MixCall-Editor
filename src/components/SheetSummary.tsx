@@ -5,7 +5,7 @@ import { getSectionTime } from '@/lib/sectionTime'
 import { groupSheetSections } from '@/lib/sheetSections'
 import { getSectionVideoKey, getSheetSectionVideo } from '@/lib/video'
 
-const MIX_CLASS = 'text-red-600 font-bold text-xs sm:text-sm leading-relaxed whitespace-pre-wrap'
+const MIX_CLASS = 'text-red-600 font-bold text-xs sheet-wide:text-sm leading-relaxed whitespace-pre-wrap'
 
 // 믹스만 / 구간만 요약 보기 (서버/클라이언트 공용)
 export default function SheetSummary({ blocks, referenceVideos, view }: {

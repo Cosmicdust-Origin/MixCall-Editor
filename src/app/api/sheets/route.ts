@@ -2,17 +2,19 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { getUserIdFromRequest } from '@/lib/supabaseServer'
 import { cleanTagNames } from '@/lib/tagName'
+import { editableSheetBy } from '@/lib/sheetAccess'
 
 export async function GET(req: NextRequest) {
   const userId = await getUserIdFromRequest(req)
   if (!userId) return NextResponse.json({ error: '인증 필요' }, { status: 401 })
 
   const sheets = await prisma.callSheet.findMany({
-    where: { userId },
+    where: editableSheetBy(userId),
     orderBy: { updatedAt: 'desc' },
     // 마이페이지 목록에 쓰는 값만 고른다. 가사는 에디터가 /api/sheets/[id]로 따로 받는다
     select: {
       id: true,
+      userId: true,
       isPublic: true,
       artistName: true,
       songTitle: true,

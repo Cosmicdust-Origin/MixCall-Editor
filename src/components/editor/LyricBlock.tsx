@@ -5,6 +5,8 @@ import { LyricBlock, LyricLine, Language } from '@/types'
 import BlockWrapper from './BlockWrapper'
 import { useAdvancedEditor } from './EditorModeContext'
 import { PasteMode, createLyricLine, joinLyricLines, parseJapaneseKoreanPaste, splitPastedLines } from '@/lib/lyricLines'
+import { insertSectionPaste, parseSectionPaste } from '@/lib/sectionPaste'
+import type { Block } from '@/types'
 import Icon from '@/components/Icon'
 
 interface Props {
@@ -12,6 +14,7 @@ interface Props {
   language: Language
   pasteMode: PasteMode
   onChange: (block: LyricBlock) => void
+  onPasteBlocks: (blocks: Block[]) => void
   onSplit: (lineIdx: number) => void
   onCopyMix?: () => void
   onPasteMix?: () => void
@@ -41,7 +44,7 @@ function lyricFields(line: LyricLine): Pick<LyricLine, 'jp' | 'hira' | 'ko'> {
   }
 }
 
-export default function LyricBlockComp({ block, language, pasteMode, onChange, onSplit, ...wrapperProps }: Props) {
+export default function LyricBlockComp({ block, language, pasteMode, onChange, onPasteBlocks, onSplit, ...wrapperProps }: Props) {
   // '+믹스'로 방금 연 줄에만 자동 포커스 (저장된 빈 믹스칸이 로드 시 포커스를 가져가지 않도록)
   const [openedMixId, setOpenedMixId] = useState<string | null>(null)
   const advanced = useAdvancedEditor()
@@ -89,10 +92,23 @@ export default function LyricBlockComp({ block, language, pasteMode, onChange, o
     target: 'main' | 'reading' | 'mix',
   ) => {
     const pasted = splitPastedLines(e.clipboardData.getData('text'))
+    const currentIdx = block.lines.findIndex(l => l.id === lineId)
+    if (currentIdx < 0) return
+
+    if (target === 'main') {
+      const sections = parseSectionPaste(pasted, field, pasteMode)
+      if (sections) {
+        e.preventDefault()
+        const start = e.currentTarget.selectionStart ?? e.currentTarget.value.length
+        const end = e.currentTarget.selectionEnd ?? start
+        onPasteBlocks(insertSectionPaste(block, currentIdx, field, start, end, sections))
+        return
+      }
+    }
+
     if (pasted.length <= 1) return // 줄바꿈 없으면 기본 붙여넣기
 
     e.preventDefault()
-    const currentIdx = block.lines.findIndex(l => l.id === lineId)
     const newLines = [...block.lines]
 
     // 발음칸/믹스칸: 현재 줄부터 아래로 순서대로 해당 칸만 채운다. (나머지는 건드리지 않음)

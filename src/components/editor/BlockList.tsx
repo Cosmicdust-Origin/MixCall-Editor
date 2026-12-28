@@ -175,6 +175,7 @@ export default function BlockList({ blocks, language, pasteMode, mixClipboard, o
             language={language}
             pasteMode={pasteMode}
             onChange={updated => updateBlock(block.id, updated)}
+            onPasteBlocks={pasted => onChange([...blocks.slice(0, idx), ...pasted, ...blocks.slice(idx + 1)], 'action')}
             onSplit={(lineIdx) => splitBlock(block.id, lineIdx)}
             onCopyMix={(block as LyricBlock).lines.some(l => l.mix?.trim())
               ? () => onCopyMix((block as LyricBlock).lines.map(l => l.mix))

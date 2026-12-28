@@ -8,6 +8,7 @@ import NotificationBell from '@/components/NotificationBell'
 import type { User } from '@supabase/supabase-js'
 import Icon from '@/components/Icon'
 import { matchesSearch } from '@/lib/sheetSearch'
+import CollaboratorManager from '@/components/editor/CollaboratorManager'
 
 interface TagItem {
   tag: { name: string }
@@ -15,12 +16,14 @@ interface TagItem {
 
 interface MySheet {
   id: string
+  userId: string
   isPublic: boolean
   artistName: string | null
   songTitle: string | null
   updatedAt: string
   tags: TagItem[]
 }
+
 
 interface MyBookmark {
   id: string
@@ -89,8 +92,8 @@ export default function MyPage() {
         sheetsRes.json(),
         bookmarksRes.json(),
       ])
-      setSheets(sheetsData)
-      setBookmarks(bookmarksData)
+      setSheets(Array.isArray(sheetsData) ? sheetsData : [])
+      setBookmarks(Array.isArray(bookmarksData) ? bookmarksData : [])
       // 편집하고 뒤로 돌아왔을 때 찾던 상태를 되살린다
       const params = new URLSearchParams(window.location.search)
       setView({
@@ -101,6 +104,7 @@ export default function MyPage() {
       setLoading(false)
     })
   }, [router])
+
 
   // 찾던 상태를 주소에 남긴다 (화면 이동 없이)
   const changeView = (changes: Partial<View>) => {
@@ -235,7 +239,8 @@ export default function MyPage() {
             <div className="flex flex-col gap-3">
               {visibleSheets.map(sheet => (
                 <div key={sheet.id}
-                  className="bg-white rounded-xl border border-gray-100 shadow-sm p-4 flex items-center justify-between">
+                  className="bg-white rounded-xl border border-gray-100 shadow-sm p-4">
+                  <div className="flex items-center justify-between">
                   <div className="flex-1 min-w-0">
                     {/* 비공개 콜표는 공개 화면이 없어서 에디터로 연다 */}
                     <Link href={sheet.isPublic ? `/sheet/${sheet.id}` : `/editor?id=${sheet.id}`} className="block">
@@ -243,6 +248,7 @@ export default function MyPage() {
                         <span className={`inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full ${sheet.isPublic ? 'bg-green-50 text-green-600' : 'bg-gray-100 text-gray-400'}`}>
                           {sheet.isPublic ? <><Icon name="globe" />공개</> : <><Icon name="lock" />비공개</>}
                         </span>
+                        {sheet.userId !== user?.id && <span className="text-xs text-blue-700">공동 편집</span>}
                       </div>
                       {sheet.artistName && <p className="text-xs text-gray-400 mt-1 truncate">{sheet.artistName}</p>}
                       <p className={`font-medium text-gray-800 truncate ${sheet.artistName ? '' : 'mt-1'}`}>
@@ -258,10 +264,12 @@ export default function MyPage() {
                     <button onClick={() => router.push(`/editor?id=${sheet.id}`)}
                       className="text-xs px-3 py-1.5 rounded border border-gray-200 text-gray-500 hover:text-gray-700">
                       편집</button>
-                    <button onClick={() => handleDelete(sheet.id)}
+                    {sheet.userId === user?.id && <button onClick={() => handleDelete(sheet.id)}
                       className="text-xs px-3 py-1.5 rounded border border-red-100 text-red-400 hover:text-red-600">
-                      삭제</button>
+                      삭제</button>}
                   </div>
+                  </div>
+                  {sheet.userId === user?.id && <CollaboratorManager sheetId={sheet.id} compact />}
                 </div>
               ))}
             </div>

@@ -18,6 +18,7 @@ model Profile {
   comments            Comment[]
   bookmarks           Bookmark[]
   likes               Like[]
+  sheetCollaborations SheetCollaborator[]
 }
 
 model Artist {
@@ -70,10 +71,32 @@ model CallSheet {
   referenceVideos Json           @default("[]")
   createdAt       DateTime       @default(now())
   updatedAt       DateTime       @updatedAt
+  revision        Int            @default(0)
   comments        Comment[]
   bookmarks       Bookmark[]
   likes           Like[]
   tags            CallSheetTag[]
+  collaborators   SheetCollaborator[]
+  inviteLink      SheetInviteLink?
+}
+
+model SheetInviteLink {
+  sheetId   String    @id
+  tokenHash String    @unique
+  expiresAt DateTime
+  sheet     CallSheet @relation(fields: [sheetId], references: [id], onDelete: Cascade)
+}
+
+model SheetCollaborator {
+  sheetId    String
+  userId     String
+  invitedAt  DateTime @default(now())
+  acceptedAt DateTime?
+  sheet      CallSheet @relation(fields: [sheetId], references: [id], onDelete: Cascade)
+  user       Profile   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([sheetId, userId])
+  @@index([userId, acceptedAt])
 }
 
 model MixPreset {

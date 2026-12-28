@@ -9,12 +9,12 @@ import { SECTION_BADGE_CLASS, getSectionCategory } from '@/lib/sectionLabels'
 import { getSectionTime } from '@/lib/sectionTime'
 import { getSectionVideoKey, getSheetSectionVideo } from '@/lib/video'
 
-const MIX_CLASS = 'side-mix text-red-600 font-bold text-[11px] sm:text-xs leading-snug whitespace-pre-wrap break-words'
+const MIX_CLASS = 'side-mix text-red-600 font-bold text-[11px] sheet-wide:text-xs leading-snug whitespace-pre-wrap break-words'
 
 // 가사에 붙지 않은 믹스(구간 믹스, 믹스 블록): 모바일에선 두 칸 전체 폭, sm 이상에선 오른쪽 칸
 // (좁은 오른쪽 칸에 긴 믹스가 몰려 세로로 길어지는 것을 막는다)
-const STANDALONE_LEFT_CLASS = 'hidden sm:block min-w-0'
-const STANDALONE_MIX_CLASS = 'col-span-2 sm:col-span-1 min-w-0 mb-1'
+const STANDALONE_LEFT_CLASS = 'hidden sheet-wide:block min-w-0'
+const STANDALONE_MIX_CLASS = 'col-span-2 sheet-wide:col-span-1 min-w-0 mb-1'
 
 // 공백, 탭, 전각 공백, 점자 공백, 한글 채움 문자
 const LEADING_BLANKS = /^[\s　⠀ㅤ]+/
@@ -42,7 +42,7 @@ export default function SheetSideBySide({ blocks, referenceVideos }: {
 
   return (
     <SideFontSize>
-    <div className="grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-x-3 sm:gap-x-4">
+    <div className="grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-x-3 sheet-wide:gap-x-4">
       {blocks.map(block => {
         const note = getBlockNote(block).trim()
         const hasInterludeMix =
@@ -86,15 +86,15 @@ export default function SheetSideBySide({ blocks, referenceVideos }: {
                     <Fragment key={line.id}>
                       <div className="min-w-0 mb-1">
                         {(line.jp || line.ko) && (
-                          <p className="side-lyric text-gray-900 font-medium text-xs sm:text-sm leading-snug whitespace-pre-wrap break-words">
+                          <p className="side-lyric text-gray-900 font-medium text-xs sheet-wide:text-sm leading-snug whitespace-pre-wrap break-words">
                             {line.jp || line.ko}
                           </p>
                         )}
                         {line.jp && line.hira && (
-                          <p className="side-sub text-gray-400 text-[11px] sm:text-xs leading-snug whitespace-pre-wrap break-words">{line.hira}</p>
+                          <p className="side-sub text-gray-400 text-[11px] sheet-wide:text-xs leading-snug whitespace-pre-wrap break-words">{line.hira}</p>
                         )}
                         {line.jp && line.ko && (
-                          <p className="side-sub text-blue-500 text-[11px] sm:text-xs font-medium leading-snug whitespace-pre-wrap break-words">{line.ko}</p>
+                          <p className="side-sub text-blue-500 text-[11px] sheet-wide:text-xs font-medium leading-snug whitespace-pre-wrap break-words">{line.ko}</p>
                         )}
                       </div>
                       <div className="min-w-0 mb-1">
@@ -120,7 +120,7 @@ export default function SheetSideBySide({ blocks, referenceVideos }: {
               <>
                 <div className="min-w-0" />
                 <div className="min-w-0 mb-1">
-                  <span className="side-perf inline-block text-[11px] sm:text-xs font-bold text-purple-500 bg-purple-50 px-1.5 py-0.5 rounded">
+                  <span className="side-perf inline-block text-[11px] sheet-wide:text-xs font-bold text-purple-500 bg-purple-50 px-1.5 py-0.5 rounded">
                     {block.performanceType === '기타' && block.customLabel
                       ? block.customLabel
                       : block.performanceType}

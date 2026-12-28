@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import { useRouter } from 'next/navigation'
 import Icon from '@/components/Icon'
+import { inviteReturnPath } from '@/lib/inviteReturn'
 
 export default function LoginPage() {
   const router = useRouter()
@@ -20,13 +21,16 @@ export default function LoginPage() {
     setMessage('')
 
     if (isSignUp) {
-      const { error } = await supabase.auth.signUp({ email, password })
+      const { data, error } = await supabase.auth.signUp({ email, password })
       if (error) setError(error.message)
-      else router.push('/setup')
+      else if (!data.session && inviteReturnPath()) {
+        setIsSignUp(false)
+        setMessage('이메일에서 가입을 확인한 다음 이 탭에서 로그인해 주세요.')
+      } else router.push(inviteReturnPath() ?? '/setup')
     } else {
       const { error } = await supabase.auth.signInWithPassword({ email, password })
       if (error) setError('이메일 또는 비밀번호가 틀렸어요')
-      else router.push('/setup')
+      else router.push(inviteReturnPath() ?? '/setup')
     }
     setLoading(false)
   }

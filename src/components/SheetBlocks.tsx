@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Block, InterludeBlock, ReferenceVideo } from '@/types'
 import BlockNote from '@/components/BlockNote'
 import SectionLabel from '@/components/SectionLabel'
@@ -17,10 +18,11 @@ const isLabelOnlyInterlude = (block: Block): block is InterludeBlock =>
   block.type === 'interlude' && !block.text?.trim() && !(block.alternatives ?? []).length
 
 // 공개 콜표와 에디터 미리보기가 함께 쓰는 블록 렌더러 (서버/클라이언트 공용)
-export default function SheetBlocks({ blocks, referenceVideos, view = 'full' }: {
+export default function SheetBlocks({ blocks, referenceVideos, view = 'full', renderBlockEditor }: {
   blocks: Block[]
   referenceVideos?: ReferenceVideo[]
   view?: SheetView
+  renderBlockEditor?: (block: Block) => { control: ReactNode; fields?: ReactNode }
 }) {
   if (view === 'side') return <SheetSideBySide blocks={blocks} referenceVideos={referenceVideos} />
   if (view === 'lyrics') return <SheetLyrics blocks={blocks} referenceVideos={referenceVideos} />
@@ -31,13 +33,17 @@ export default function SheetBlocks({ blocks, referenceVideos, view = 'full' }: 
 
   return (
     <>
-      {blocks.map(block => (
+      {blocks.map(block => {
+        const editor = renderBlockEditor?.(block)
+        return (
         // 내용 없는 간주(라벨만)는 바로 아래 블록과 4px만 띄운다
         <div
           key={block.id}
           data-block-id={block.id}
-          className={isLabelOnlyInterlude(block) ? 'mb-1' : 'mb-4'}
+          className={`${isLabelOnlyInterlude(block) ? 'mb-1' : 'mb-4'} ${editor ? 'relative min-h-8 pr-9' : ''}`}
         >
+          {editor?.control}
+          {editor?.fields ?? <>
           {block.type === 'lyric' && trimBlankLyricLines(block.lines).map(line => {
             // 빈 줄은 가사 한 줄(높이 + 여백)만큼의 간격으로 표시
             if (isBlankLyricLine(line)) {
@@ -58,14 +64,14 @@ export default function SheetBlocks({ blocks, referenceVideos, view = 'full' }: 
           {block.type === 'mix' && (
             <div>
               {block.text && (
-                <p className="text-red-600 font-bold text-xs sm:text-sm leading-relaxed whitespace-pre-wrap">
+                <p className="text-red-600 font-bold text-xs sheet-wide:text-sm leading-relaxed whitespace-pre-wrap">
                   {block.text}
                 </p>
               )}
               {(block.alternatives ?? []).map(alt => (
                 <div key={alt.id} className="mt-1">
                   <span className="text-xs font-bold text-orange-400">또는</span>
-                  <p className="text-red-600 font-bold text-xs sm:text-sm leading-relaxed whitespace-pre-wrap">
+                  <p className="text-red-600 font-bold text-xs sheet-wide:text-sm leading-relaxed whitespace-pre-wrap">
                     {alt.text}
                   </p>
                 </div>
@@ -83,14 +89,14 @@ export default function SheetBlocks({ blocks, referenceVideos, view = 'full' }: 
                 videoKey={getSectionVideoKey(block, sheetVideoKey)}
               />
               {block.text && (
-                <p className="text-red-600 font-bold text-xs sm:text-sm leading-relaxed whitespace-pre-wrap mt-1">
+                <p className="text-red-600 font-bold text-xs sheet-wide:text-sm leading-relaxed whitespace-pre-wrap mt-1">
                   {block.text}
                 </p>
               )}
               {(block.alternatives ?? []).map(alternative => (
                 <div key={alternative.id} className="mt-1">
                   <span className="text-xs font-bold text-orange-400">또는</span>
-                  <p className="text-red-600 font-bold text-xs sm:text-sm leading-relaxed whitespace-pre-wrap">
+                  <p className="text-red-600 font-bold text-xs sheet-wide:text-sm leading-relaxed whitespace-pre-wrap">
                     {alternative.text}
                   </p>
                 </div>
@@ -107,11 +113,13 @@ export default function SheetBlocks({ blocks, referenceVideos, view = 'full' }: 
             </div>
           )}
           <BlockNote note={getBlockNote(block)} />
+          </>}
           {block.referenceUrl && (
             <VideoEmbed url={block.referenceUrl} compact={false} />
           )}
         </div>
-      ))}
+        )
+      })}
     </>
   )
 }

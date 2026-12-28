@@ -16,7 +16,8 @@ const ITEMS: QuickItem[] = [
   // 전각 공백(U+3000)과, 사용자들이 좁은 투명 간격으로 쓰는 점자 빈칸(U+2800)
   { key: 'ideographic-space', char: '\u3000', label: '␣ 전각', ariaLabel: '전각 공백 넣기', isText: true },
   { key: 'braille-space', char: '\u2800', label: '␣ 반각', ariaLabel: '반각 공백 넣기', isText: true },
-  ...['👏', '❤️', '🩷', '💜', '💚', '💛', '🧡', '💙', '🩵', '🤍', '🖤'].map(emoji => ({
+  { key: 'right-arrow', char: '→', label: '→', ariaLabel: '오른쪽 화살표 넣기' },
+  ...['👏', '❤️', '🩷', '💜', '💚', '💛', '🧡', '💙', '🩵', '🤍', '🌈'].map(emoji => ({
     key: emoji,
     char: emoji,
     label: emoji,
