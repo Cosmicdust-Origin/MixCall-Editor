@@ -9,6 +9,7 @@ import { ArrowSquareOutIcon } from '@phosphor-icons/react/dist/ssr/ArrowSquareOu
 import { BellIcon } from '@phosphor-icons/react/dist/ssr/Bell'
 import { BookmarkSimpleIcon } from '@phosphor-icons/react/dist/ssr/BookmarkSimple'
 import { CaretDownIcon } from '@phosphor-icons/react/dist/ssr/CaretDown'
+import { CaretRightIcon } from '@phosphor-icons/react/dist/ssr/CaretRight'
 import { CaretUpIcon } from '@phosphor-icons/react/dist/ssr/CaretUp'
 import { ChatCircleDotsIcon } from '@phosphor-icons/react/dist/ssr/ChatCircleDots'
 import { CheckIcon } from '@phosphor-icons/react/dist/ssr/Check'
@@ -87,6 +88,7 @@ const ICONS = {
   right: { component: ArrowRightIcon, weight: 'bold' },
   caretUp: { component: CaretUpIcon, weight: 'bold' },
   caretDown: { component: CaretDownIcon, weight: 'bold' },
+  caretRight: { component: CaretRightIcon, weight: 'bold' },
   undo: { component: ArrowUUpLeftIcon, weight: 'bold' },
   redo: { component: ArrowUUpRightIcon, weight: 'bold' },
   scissors: { component: ScissorsIcon, weight: 'bold' },

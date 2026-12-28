@@ -133,7 +133,7 @@ export default function SheetCard({ sheet }: Props) {
             </button>
           )}
         </div>
-        <span className="text-gray-400 text-sm"><Icon name="right" /></span>
+        <span className="text-gray-400 text-sm"><Icon name="caretRight" /></span>
       </div>
     </div>
   )
