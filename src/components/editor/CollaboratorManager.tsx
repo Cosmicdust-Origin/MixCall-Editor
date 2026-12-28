@@ -62,7 +62,7 @@ export default function CollaboratorManager({ sheetId, compact = false }: { shee
             {expiresAt && <button type="button" disabled={busy} onClick={() => void request('cancel')}
               className="rounded border border-gray-200 px-3 py-2 text-xs text-gray-700 disabled:opacity-40">링크 취소</button>}
           </div>
-          {expiresAt && <p className="text-xs text-gray-600">1회 사용 · {new Date(expiresAt).toLocaleString('ko-KR')} 만료</p>}
+          {expiresAt && <p className="text-xs text-gray-600">한 번만 쓸 수 있고, {new Date(expiresAt).toLocaleString('ko-KR')}에 만료돼요</p>}
           {link && <div className="flex flex-wrap gap-2">
             <input aria-label="공동 편집 초대 링크" readOnly value={link} onFocus={event => event.currentTarget.select()}
               className="min-w-36 flex-1 rounded border border-gray-300 px-2 py-1 text-xs" />

@@ -59,7 +59,11 @@ const PASTE_MODE_KEY = 'mix-call-editor:paste-mode'
 const MODE_NOTICE_KEY = 'mix-call-editor:mode-notice-dismissed'
 const UNSAVED_MESSAGE = '저장하지 않은 변경사항이 있습니다. 페이지를 나갈까요?'
 
-const getDraftKey = (sheetId: string | null) => `${DRAFT_PREFIX}${sheetId ?? 'new'}`
+// 충돌 뒤 '최신본'으로 연 탭(?latest=충돌한 버전)은 초안을 따로 둔다. 원래 탭의 초안을 덮거나 지우지 않기 위해서다
+const getDraftKey = (sheetId: string | null) => {
+  const latest = new URLSearchParams(window.location.search).get('latest')
+  return `${DRAFT_PREFIX}${sheetId ?? 'new'}${sheetId && latest ? `:latest-${latest}` : ''}`
+}
 const serializeDocument = (document: EditorDocument) => JSON.stringify(document)
 
 // 블록/줄/선택지 개수가 바뀌는 변경인지 비교하기 위한 키 (텍스트 입력은 키가 같다)
@@ -231,9 +235,7 @@ export default function EditorPage() {
       if (cancelled) return
 
       setUser(session?.user ?? null)
-      const params = new URLSearchParams(window.location.search)
-      const id = params.get('id')
-      const latest = params.get('latest') === '1'
+      const id = new URLSearchParams(window.location.search).get('id')
       let loadedDocument: EditorDocument = {
         artistName: '',
         songTitle: '',
@@ -329,7 +331,7 @@ export default function EditorPage() {
       }
 
       try {
-        const storedDraft = !latest && (!id || loadedRevision !== undefined) ? localStorage.getItem(getDraftKey(id)) : null
+        const storedDraft = !id || loadedRevision !== undefined ? localStorage.getItem(getDraftKey(id)) : null
         if (storedDraft) {
           const draft = JSON.parse(storedDraft) as LocalDraft
           if (
@@ -700,10 +702,8 @@ export default function EditorPage() {
       setRevision(data.revision)
       if (!savedId) setSheetRole('owner')
       setBaseline(serializedDocument)
-      if (new URLSearchParams(window.location.search).get('latest') !== '1') {
-        localStorage.removeItem(previousDraftKey)
-        localStorage.removeItem(getDraftKey(nextSavedId))
-      }
+      localStorage.removeItem(previousDraftKey)
+      localStorage.removeItem(getDraftKey(nextSavedId))
       setDraftSavedAt(null)
       setSaveMessage('저장되었습니다.')
       // 뒤로 가기로 콜표나 목록에 돌아갔을 때 고치기 전 화면이 나오지 않게 한다
@@ -827,7 +827,8 @@ export default function EditorPage() {
       <header className="sticky top-0 z-50 bg-white border-b border-gray-200 shadow-sm px-4 py-3">
         {/* 1행: 로고 + 저장/로그인 */}
         <div className="flex items-center justify-between gap-2">
-          <button type="button" onClick={() => navigateTo('/')} className="text-red-500 font-black text-base sm:text-lg shrink-0 inline-flex items-center gap-1"><Icon name="megaphone" />믹스콜 에디터</button>
+          {/* 좁은 휴대폰에서는 오른쪽 버튼이 화면 밖으로 밀리지 않게 로고를 줄인다 */}
+          <button type="button" aria-label="믹스콜 에디터" onClick={() => navigateTo('/')} className="text-red-500 font-black text-base sm:text-lg shrink-0 inline-flex items-center gap-1"><Icon name="megaphone" /><span className="max-[339px]:hidden">믹스콜<span className="max-[379px]:hidden"> 에디터</span></span></button>
           <div className="flex items-center gap-1.5 sm:gap-2 ml-auto">
             {user && !sheetUnavailable && sheetRole !== 'editor' && (
               <button
@@ -976,7 +977,7 @@ export default function EditorPage() {
             </span>
           )}
           {saveConflict && savedId && (
-            <a href={`/editor?id=${encodeURIComponent(savedId)}&latest=1`} target="_blank" rel="noopener noreferrer"
+            <a href={`/editor?id=${encodeURIComponent(savedId)}&latest=${revision ?? 0}`} target="_blank" rel="noopener noreferrer"
               className="text-xs font-medium text-blue-700 underline">최신본 새 탭에서 열기</a>
           )}
         </div>

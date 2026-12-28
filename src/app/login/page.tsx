@@ -15,6 +15,13 @@ export default function LoginPage() {
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
 
+  // 초대 화면은 주소를 새로 연다. router.push로 가면 배포본에서 '#토큰'이 두 번 붙어 초대를 못 읽는다
+  const goNext = () => {
+    const invitePath = inviteReturnPath()
+    if (invitePath) window.location.assign(invitePath)
+    else router.push('/setup')
+  }
+
   const handleSubmit = async () => {
     setLoading(true)
     setError('')
@@ -26,11 +33,11 @@ export default function LoginPage() {
       else if (!data.session && inviteReturnPath()) {
         setIsSignUp(false)
         setMessage('이메일에서 가입을 확인한 다음 이 탭에서 로그인해 주세요.')
-      } else router.push(inviteReturnPath() ?? '/setup')
+      } else goNext()
     } else {
       const { error } = await supabase.auth.signInWithPassword({ email, password })
       if (error) setError('이메일 또는 비밀번호가 틀렸어요')
-      else router.push(inviteReturnPath() ?? '/setup')
+      else goNext()
     }
     setLoading(false)
   }

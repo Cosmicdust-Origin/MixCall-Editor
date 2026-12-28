@@ -75,7 +75,10 @@ export default function InvitePage() {
     <main className="mx-auto grid max-w-md gap-3 px-4 py-12">
       <h1 className="text-xl font-bold text-gray-900">공동 편집 초대</h1>
       {invitation && <>
-        <p className="break-words text-lg font-medium text-gray-900">{[invitation.artistName, invitation.songTitle].filter(Boolean).join(' · ') || '제목 없음'}</p>
+        <div className="min-w-0 break-words">
+          {invitation.artistName && <p className="text-sm text-gray-600">{invitation.artistName}</p>}
+          <p className="text-lg font-medium text-gray-900">{invitation.songTitle || '제목 없음'}</p>
+        </div>
         <p className="text-sm text-gray-600">{invitation.nickname || '콜표 소유자'}님의 초대</p>
         <button type="button" disabled={busy} onClick={() => void accept()}
           className="justify-self-start rounded bg-gray-900 px-4 py-2 text-sm text-white disabled:opacity-40">
