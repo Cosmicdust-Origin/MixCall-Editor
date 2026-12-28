@@ -49,6 +49,8 @@ type LocalDraft = {
   document: EditorDocument
 }
 
+type StoredDraft = { key: string, draft: LocalDraft }
+
 type LanguageSwitchRequest = {
   from: Language
   to: Language
@@ -59,10 +61,35 @@ const PASTE_MODE_KEY = 'mix-call-editor:paste-mode'
 const MODE_NOTICE_KEY = 'mix-call-editor:mode-notice-dismissed'
 const UNSAVED_MESSAGE = '저장하지 않은 변경사항이 있습니다. 페이지를 나갈까요?'
 
-// 충돌 뒤 '최신본'으로 연 탭(?latest=충돌한 버전)은 초안을 따로 둔다. 원래 탭의 초안을 덮거나 지우지 않기 위해서다
+// 충돌 뒤 '최신본'으로 연 탭은 주소의 latest 값(탭마다 고유)으로 초안을 따로 둔다. 다른 탭의 초안을 덮거나 지우지 않기 위해서다
+const LATEST_TAB_MARK = ':latest-'
 const getDraftKey = (sheetId: string | null) => {
   const latest = new URLSearchParams(window.location.search).get('latest')
-  return `${DRAFT_PREFIX}${sheetId ?? 'new'}${sheetId && latest ? `:latest-${latest}` : ''}`
+  return `${DRAFT_PREFIX}${sheetId ?? 'new'}${sheetId && latest ? `${LATEST_TAB_MARK}${latest}` : ''}`
+}
+
+// 이 탭에 고유한 latest 값을 새로 준다. 새로고침해도 주소에 남아 자기 초안을 다시 찾는다
+const assignLatestTabId = (sheetId: string) => {
+  window.history.replaceState(null, '', `/editor?id=${encodeURIComponent(sheetId)}&latest=${crypto.randomUUID()}`)
+}
+
+// 이 탭이 복구할 수 있는 초안. 일반 주소에서는 닫힌 최신본 탭이 남긴 초안까지 모두 찾는다
+const findDrafts = (sheetId: string | null, loaded: EditorDocument): StoredDraft[] => {
+  const ownKey = getDraftKey(sheetId)
+  const keys = ownKey.includes(LATEST_TAB_MARK)
+    ? [ownKey]
+    : Object.keys(localStorage).filter(key => key === ownKey || key.startsWith(ownKey + LATEST_TAB_MARK))
+  return keys.flatMap(key => {
+    try {
+      const draft = JSON.parse(localStorage.getItem(key) ?? 'null') as LocalDraft | null
+      return draft?.version === 1 && draft.document && serializeDocument(draft.document) !== serializeDocument(loaded)
+        ? [{ key, draft }]
+        : []
+    } catch {
+      localStorage.removeItem(key)
+      return []
+    }
+  }).sort((a, b) => b.draft.savedAt.localeCompare(a.draft.savedAt))
 }
 const serializeDocument = (document: EditorDocument) => JSON.stringify(document)
 
@@ -102,7 +129,7 @@ export default function EditorPage() {
   // 복사한 가사 블록의 줄별 믹스 (미리보기를 오가도 유지)
   const [mixClipboard, setMixClipboard] = useState<(string | undefined)[] | null>(null)
   const [draftSavedAt, setDraftSavedAt] = useState<string | null>(null)
-  const [pendingDraft, setPendingDraft] = useState<LocalDraft | null>(null)
+  const [pendingDrafts, setPendingDrafts] = useState<StoredDraft[]>([])
   const [languageSwitch, setLanguageSwitch] = useState<LanguageSwitchRequest | null>(null)
   const [saveMessage, setSaveMessage] = useState<string | null>(null)
   const [pasteMode, setPasteMode] = useState<PasteMode>('auto')
@@ -235,7 +262,9 @@ export default function EditorPage() {
       if (cancelled) return
 
       setUser(session?.user ?? null)
-      const id = new URLSearchParams(window.location.search).get('id')
+      const params = new URLSearchParams(window.location.search)
+      const id = params.get('id')
+      if (id && params.get('latest') === 'new') assignLatestTabId(id)
       let loadedDocument: EditorDocument = {
         artistName: '',
         songTitle: '',
@@ -331,19 +360,9 @@ export default function EditorPage() {
       }
 
       try {
-        const storedDraft = !id || loadedRevision !== undefined ? localStorage.getItem(getDraftKey(id)) : null
-        if (storedDraft) {
-          const draft = JSON.parse(storedDraft) as LocalDraft
-          if (
-            draft.version === 1
-            && draft.document
-            && serializeDocument(draft.document) !== serializeDocument(loadedDocument)
-          ) {
-            setPendingDraft(draft)
-          }
-        }
+        if (!id || loadedRevision !== undefined) setPendingDrafts(findDrafts(id, loadedDocument))
       } catch {
-        localStorage.removeItem(getDraftKey(id))
+        // 저장소를 쓸 수 없으면 초안 없이 연다
       }
 
       setReady(true)
@@ -556,23 +575,32 @@ export default function EditorPage() {
     if (!enabled) localStorage.removeItem(getDraftKey(savedId))
   }
 
-  const restoreDraft = () => {
-    if (!pendingDraft) return
-    applyDocument(sheetRole === 'editor' ? { ...pendingDraft.document, isPublic } : pendingDraft.document)
-    if (savedId && revision !== pendingDraft.revision) {
-      setRevision(pendingDraft.revision ?? null)
+  const restoreDraft = ({ key, draft }: StoredDraft) => {
+    if (savedId && key !== getDraftKey(savedId)) {
+      // 최신본 탭이 남긴 초안은 이 탭의 새 이름으로 옮긴다. 그 탭이 아직 열려 있어도 서로 덮지 않는다
+      assignLatestTabId(savedId)
+      try {
+        localStorage.setItem(getDraftKey(savedId), JSON.stringify(draft))
+        localStorage.removeItem(key)
+      } catch {
+        // 옮기지 못하면 원래 이름으로 남겨 둔다
+      }
+    }
+    applyDocument(sheetRole === 'editor' ? { ...draft.document, isPublic } : draft.document)
+    if (savedId && revision !== draft.revision) {
+      setRevision(draft.revision ?? null)
       setSaveConflict(true)
       setSaveMessage('임시저장 이후 서버의 버전이 달라졌습니다. 최신본과 수정 내용을 비교해 주세요.')
     }
     history.reset()
     setAutoSaveDraft(true)
-    setDraftSavedAt(pendingDraft.savedAt)
-    setPendingDraft(null)
+    setDraftSavedAt(draft.savedAt)
+    setPendingDrafts([])
   }
 
-  const discardDraft = () => {
-    localStorage.removeItem(getDraftKey(savedId))
-    setPendingDraft(null)
+  const discardDraft = (key: string) => {
+    localStorage.removeItem(key)
+    setPendingDrafts(drafts => drafts.filter(item => item.key !== key))
   }
 
   const requestLanguageSwitch = (target: Language) => {
@@ -718,30 +746,46 @@ export default function EditorPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 text-gray-900">
-      {pendingDraft && (
+      {pendingDrafts.length > 0 && (
         <div className="fixed inset-0 z-[100] bg-black/40 px-4 flex items-center justify-center" role="dialog" aria-modal="true" aria-labelledby="draft-dialog-title">
-          <div className="w-full max-w-md rounded-2xl bg-white p-5 shadow-xl">
-            <h2 id="draft-dialog-title" className="font-bold text-gray-900">임시저장된 수정본이 있습니다</h2>
+          <div className="w-full max-w-md max-h-[85dvh] overflow-y-auto rounded-2xl bg-white p-5 shadow-xl">
+            <h2 id="draft-dialog-title" className="font-bold text-gray-900">
+              임시저장된 수정본이 {pendingDrafts.length > 1 ? `${pendingDrafts.length}개 ` : ''}있습니다
+            </h2>
             <p className="text-sm text-gray-500 mt-2 leading-relaxed">
-              {new Date(pendingDraft.savedAt).toLocaleString('ko-KR')}에 이 기기에 저장한 수정본을 복구할까요?
+              {pendingDrafts.length > 1
+                ? '복구할 수정본을 골라 주세요. 고르지 않은 수정본은 이 기기에 그대로 남습니다. '
+                : `${new Date(pendingDrafts[0].draft.savedAt).toLocaleString('ko-KR')}에 이 기기에 저장한 수정본을 복구할까요? `}
               서버의 콜표는 아직 변경되지 않았습니다.
             </p>
-            <div className="flex gap-2 justify-end mt-5">
-              <button
-                type="button"
-                onClick={discardDraft}
-                className="text-sm px-4 py-2 rounded-lg border border-gray-200 text-gray-500 hover:bg-gray-50"
-              >
-                임시본 삭제
-              </button>
-              <button
-                type="button"
-                onClick={restoreDraft}
-                className="text-sm px-4 py-2 rounded-lg bg-gray-900 text-white hover:bg-gray-700"
-              >
-                복구
-              </button>
-            </div>
+            {pendingDrafts.map(item => (
+              <div key={item.key} className={pendingDrafts.length > 1 ? 'mt-3 border-t border-gray-200 pt-3' : 'mt-5'}>
+                {pendingDrafts.length > 1 && (
+                  <div className="mb-2 min-w-0 break-words text-sm">
+                    <p className="font-medium text-gray-900">{item.draft.document.songTitle || '제목 없음'}</p>
+                    <p className="text-xs text-gray-600">
+                      {new Date(item.draft.savedAt).toLocaleString('ko-KR')}{item.key.includes(LATEST_TAB_MARK) && ', 최신본 탭에서 저장'}
+                    </p>
+                  </div>
+                )}
+                <div className="flex gap-2 justify-end">
+                  <button
+                    type="button"
+                    onClick={() => discardDraft(item.key)}
+                    className="text-sm px-4 py-2 rounded-lg border border-gray-200 text-gray-500 hover:bg-gray-50"
+                  >
+                    임시본 삭제
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => restoreDraft(item)}
+                    className="text-sm px-4 py-2 rounded-lg bg-gray-900 text-white hover:bg-gray-700"
+                  >
+                    복구
+                  </button>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       )}
@@ -977,7 +1021,7 @@ export default function EditorPage() {
             </span>
           )}
           {saveConflict && savedId && (
-            <a href={`/editor?id=${encodeURIComponent(savedId)}&latest=${revision ?? 0}`} target="_blank" rel="noopener noreferrer"
+            <a href={`/editor?id=${encodeURIComponent(savedId)}&latest=new`} target="_blank" rel="noopener noreferrer"
               className="text-xs font-medium text-blue-700 underline">최신본 새 탭에서 열기</a>
           )}
         </div>

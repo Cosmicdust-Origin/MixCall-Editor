@@ -39,6 +39,8 @@ export default function InvitePage() {
           setNeedsLogin(true)
           return
         }
+        // 로그인한 채로 왔으면 기억해 둔 초대는 역할을 다했다. 남겨 두면 취소된 초대로도 로그인할 때마다 돌아온다
+        clearInvite()
         const result = await request('inspect', token, session.access_token)
         if (active) setInvitation(result)
       } catch (failure) {
@@ -62,7 +64,6 @@ export default function InvitePage() {
         return
       }
       const { sheetId } = await request('accept', token, session.access_token)
-      clearInvite()
       router.replace(`/editor?id=${encodeURIComponent(sheetId)}`)
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : '초대를 수락하지 못했어요.')
