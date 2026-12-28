@@ -28,6 +28,9 @@ export default function SheetBlocks({ blocks, referenceVideos, view = 'full', re
   if (view === 'lyrics') return <SheetLyrics blocks={blocks} referenceVideos={referenceVideos} />
   if (view !== 'full') return <SheetSummary blocks={blocks} referenceVideos={referenceVideos} view={view} />
 
+  // 미리보기 편집을 마쳤을 때 고친 줄을 찾기 위한 표시
+  const lineId = (id: string) => renderBlockEditor ? id : undefined
+
   // 구간 라벨 탭 시 재생할 콜표 대표 영상
   const sheetVideoKey = getSheetSectionVideo(referenceVideos)?.key ?? null
 
@@ -48,12 +51,12 @@ export default function SheetBlocks({ blocks, referenceVideos, view = 'full', re
             // 빈 줄은 가사 한 줄(높이 + 여백)만큼의 간격으로 표시
             if (isBlankLyricLine(line)) {
               return (
-                <div key={line.id} aria-hidden="true" className="mb-0.5 text-sm leading-relaxed">&nbsp;</div>
+                <div key={line.id} data-line-id={lineId(line.id)} aria-hidden="true" className="mb-0.5 text-sm leading-relaxed">&nbsp;</div>
               )
             }
             if (!(line.jp || line.ko || line.mix)) return null
             return (
-              <div key={line.id} className="mb-0.5">
+              <div key={line.id} data-line-id={lineId(line.id)} className="mb-0.5">
                 <LyricText line={line} />
                 {line.mix && (
                   <p className="text-red-600 font-bold text-xs leading-relaxed whitespace-pre-wrap">{line.mix}</p>

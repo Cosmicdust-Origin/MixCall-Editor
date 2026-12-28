@@ -262,16 +262,20 @@ export default function MyPage() {
                     </Link>
                     <TagButtons tags={sheet.tags} onSelect={selectTag} />
                   </div>
-                  <div className="flex gap-2 ml-3 shrink-0">
+                  {/* 좁은 화면에서는 초대 버튼을 아래로 내려 제목 자리를 지킨다 */}
+                  <div className="flex flex-col items-end sm:flex-row sm:items-center gap-2 ml-3 shrink-0">
+                    <div className="flex gap-2">
                     <button onClick={() => router.push(`/editor?id=${sheet.id}`)}
                       className="touch-command text-xs px-3 py-1.5 rounded border border-gray-200 text-gray-600 hover:text-gray-700">
                       편집</button>
                     {sheet.userId === user?.id && <button onClick={() => handleDelete(sheet.id)}
                       className="touch-command text-xs px-3 py-1.5 rounded border border-red-200 text-red-700 hover:bg-red-50 active:bg-red-100">
                       삭제</button>}
+                    </div>
+                    {sheet.userId === user?.id && <CollaboratorManager sheetId={sheet.id} sheetTitle={sheet.songTitle || ''}
+                      className="touch-icon inline-flex items-center justify-center text-xs px-3 py-1.5 rounded border border-gray-200 text-gray-600 hover:text-gray-700" />}
                   </div>
                   </div>
-                  {sheet.userId === user?.id && <CollaboratorManager sheetId={sheet.id} compact />}
                 </div>
               ))}
             </div>

@@ -1,11 +1,14 @@
 'use client'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import Icon from '@/components/Icon'
 import { supabase } from '@/lib/supabase'
 
 type Collaborator = { userId: string; user: { nickname: string | null } }
 
-export default function CollaboratorManager({ sheetId, compact = false }: { sheetId: string; compact?: boolean }) {
+// 자주 쓰지 않는 기능이라 작은 버튼만 두고, 누를 때만 창으로 띄운다
+export default function CollaboratorManager({ sheetId, sheetTitle, className }: { sheetId: string; sheetTitle: string; className: string }) {
+  const dialogRef = useRef<HTMLDialogElement>(null)
   const [open, setOpen] = useState(false)
   const [people, setPeople] = useState<Collaborator[]>([])
   const [link, setLink] = useState('')
@@ -46,14 +49,24 @@ export default function CollaboratorManager({ sheetId, compact = false }: { shee
   }
 
   return (
-    <section className={compact ? 'mt-2 border-t border-gray-100 pt-2' : 'mb-4 border-b border-gray-200 pb-3'}>
-      <button type="button" aria-expanded={open}
-        className="rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-700"
-        onClick={() => { setOpen(!open); if (!open && !busy) void request() }}>
-        공동 편집자 초대
+    <>
+      <button type="button" aria-label="공동 편집자 초대" title="공동 편집자 초대" aria-haspopup="dialog" className={className}
+        onClick={() => { setOpen(true); dialogRef.current?.showModal(); if (!busy) void request() }}>
+        <Icon name="invite" />
       </button>
+      <dialog ref={dialogRef} aria-label="공동 편집자 초대" onClose={() => setOpen(false)}
+        onClick={event => { if (event.target === event.currentTarget) event.currentTarget.close() }}
+        className="m-auto w-[calc(100%-2rem)] max-w-md max-h-[85dvh] overflow-y-auto overscroll-contain rounded-2xl bg-white text-left text-gray-900 floating-surface backdrop:bg-black/40">
       {open && (
-        <div className="mt-2 grid gap-2">
+        <div className="grid gap-2 p-5">
+          <div className="flex items-start gap-2">
+            <div className="min-w-0 flex-1">
+              <h2 className="font-bold">공동 편집자 초대</h2>
+              <p className="truncate text-xs text-gray-600">{sheetTitle || '제목 없음'}</p>
+            </div>
+            <button type="button" aria-label="닫기" onClick={() => dialogRef.current?.close()}
+              className="touch-icon -mr-2 -mt-2 inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-gray-600 hover:bg-gray-50"><Icon name="close" /></button>
+          </div>
           <div className="flex flex-wrap gap-2">
             <button type="button" disabled={busy} onClick={() => void request('create')}
               className="rounded-lg bg-gray-900 px-3 py-2 text-xs text-white disabled:opacity-40">
@@ -91,6 +104,7 @@ export default function CollaboratorManager({ sheetId, compact = false }: { shee
           </ul>
         </div>
       )}
-    </section>
+      </dialog>
+    </>
   )
 }

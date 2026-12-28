@@ -38,6 +38,7 @@ import { StopIcon } from '@phosphor-icons/react/dist/ssr/Stop'
 import { TagIcon } from '@phosphor-icons/react/dist/ssr/Tag'
 import { TiktokLogoIcon } from '@phosphor-icons/react/dist/ssr/TiktokLogo'
 import { TimerIcon } from '@phosphor-icons/react/dist/ssr/Timer'
+import { UserPlusIcon } from '@phosphor-icons/react/dist/ssr/UserPlus'
 import { VinylRecordIcon } from '@phosphor-icons/react/dist/ssr/VinylRecord'
 import { WavesIcon } from '@phosphor-icons/react/dist/ssr/Waves'
 import { XIcon } from '@phosphor-icons/react/dist/ssr/X'
@@ -62,6 +63,7 @@ const ICONS = {
   tag: { component: TagIcon },
   pencil: { component: PencilSimpleIcon },
   comment: { component: ChatCircleDotsIcon },
+  invite: { component: UserPlusIcon },
   link: { component: LinkIcon, weight: 'bold' },
   clipboard: { component: ClipboardTextIcon },
   note: { component: NotePencilIcon },

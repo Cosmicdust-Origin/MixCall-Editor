@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Block, Language, LyricLine, ReferenceVideo } from '@/types'
 import BlockList from '@/components/editor/BlockList'
 import ReferenceVideoManager from '@/components/editor/ReferenceVideoManager'
@@ -744,6 +744,8 @@ export default function EditorPage() {
     }
   }
 
+  const canInvite = Boolean(user && savedId && !sheetUnavailable && sheetRole === 'owner')
+
   return (
     <div className="min-h-screen bg-gray-50 text-gray-900">
       {pendingDrafts.length > 0 && (
@@ -873,8 +875,12 @@ export default function EditorPage() {
         {/* 1행: 로고 + 저장/로그인 */}
         <div className="flex items-center justify-between gap-2">
           {/* 좁은 휴대폰에서는 오른쪽 버튼이 화면 밖으로 밀리지 않게 로고를 줄인다 */}
-          <button type="button" aria-label="믹스콜 에디터" onClick={() => navigateTo('/')} className="text-red-500 font-black text-base sm:text-lg shrink-0 inline-flex items-center gap-1"><Icon name="megaphone" /><span className="max-[339px]:hidden">믹스콜<span className="max-[379px]:hidden"> 에디터</span></span></button>
+          <button type="button" aria-label="믹스콜 에디터" onClick={() => navigateTo('/')} className="text-red-500 font-black text-base sm:text-lg shrink-0 inline-flex items-center gap-1"><Icon name="megaphone" /><span className={canInvite ? 'max-[359px]:hidden' : 'max-[339px]:hidden'}>믹스콜<span className={canInvite ? 'max-[419px]:hidden' : 'max-[379px]:hidden'}> 에디터</span></span></button>
           <div className="flex items-center gap-1.5 sm:gap-2 ml-auto">
+            {canInvite && savedId && (
+              <CollaboratorManager key={savedId} sheetId={savedId} sheetTitle={songTitle}
+                className="text-xs px-2 py-1.5 rounded-lg border border-gray-200 text-gray-600 hover:text-gray-900 transition-colors shrink-0 inline-flex items-center justify-center min-h-[30px]" />
+            )}
             {user && !sheetUnavailable && sheetRole !== 'editor' && (
               <button
                 onClick={togglePublic}
@@ -1032,7 +1038,6 @@ export default function EditorPage() {
       </header>
 
       <main data-quick-insert-scope className="max-w-2xl mx-auto px-4 py-6">
-        {savedId && sheetRole === 'owner' && mode === 'edit' && <CollaboratorManager key={savedId} sheetId={savedId} />}
         {mode === 'edit' && editorMode === 'basic' && autoBasic && !noticeDismissed && (
           <div className="mb-3 flex items-start gap-2 rounded-xl border border-blue-100 bg-blue-50 px-3 py-2 text-xs text-blue-700">
             <p className="flex-1">
@@ -1124,6 +1129,20 @@ function Preview({ blocks, artistName, songTitle, language, referenceVideos, tag
   const [view, setView] = useState<SheetView>('full')
   const [editingBlockId, setEditingBlockId] = useState<string | null>(null)
   const [phonePreview, setPhonePreview] = useState(false)
+  const contentRef = useRef<HTMLDivElement>(null)
+  // 편집칸이 열리고 닫히며 높이가 바뀌어도 누른 줄이 화면 같은 자리에 있게 한다
+  const anchorRef = useRef<{ blockId: string; lineId?: string; top: number } | null>(null)
+
+  useLayoutEffect(() => {
+    const anchor = anchorRef.current
+    anchorRef.current = null
+    const block = anchor && contentRef.current?.querySelector(`[data-block-id="${CSS.escape(anchor.blockId)}"]`)
+    if (!block) return
+    const line = anchor.lineId && block.querySelector(`[data-line-id="${CSS.escape(anchor.lineId)}"]`)
+    window.scrollBy({ top: (line || block).getBoundingClientRect().top - anchor.top, behavior: 'instant' })
+    block.querySelector<HTMLElement>('[data-edit-toggle]')?.focus({ preventScroll: true })
+  }, [editingBlockId])
+
   const isEmpty = !blocks.some(block => {
     if (block.note?.trim() || block.referenceUrl) return true
     if (block.type === 'lyric') return block.lines.some(line => !isBlankLyricLine(line))
@@ -1184,7 +1203,7 @@ function Preview({ blocks, artistName, songTitle, language, referenceVideos, tag
           휴대폰 모드
         </button>
       </div>
-      <div data-phone-preview={phonePreview ? '' : undefined} className={phonePreview ? 'mx-auto w-full max-w-[390px] px-3' : undefined}>
+      <div data-phone-preview={phonePreview ? '' : undefined} className={phonePreview ? 'mx-auto w-full max-w-[390px] px-4' : undefined}>
       {tags.length > 0 && (
         <div className="flex flex-wrap gap-1.5 mb-4">
           {tags.map(tag => (
@@ -1225,7 +1244,7 @@ function Preview({ blocks, artistName, songTitle, language, referenceVideos, tag
         </div>
       </div>
 
-      <div className="bg-white rounded-xl px-3 py-5 sheet-wide:p-6 border border-gray-100 font-sans break-words">
+      <div ref={contentRef} className="bg-white rounded-xl px-3 py-5 sheet-wide:p-6 border border-gray-100 font-sans break-words">
         {(artistName || songTitle) && (
           <div className="mb-4 pb-3 border-b border-gray-100">
             {artistName && <p className="text-gray-400 text-sm">{artistName}</p>}
@@ -1240,19 +1259,29 @@ function Preview({ blocks, artistName, songTitle, language, referenceVideos, tag
           renderBlockEditor={phonePreview ? undefined : block => {
             const editing = editingBlockId === block.id
             return {
-              control: (
+              control: editing ? null : (
                 <button
                   type="button"
-                  onClick={() => setEditingBlockId(editing ? null : block.id)}
-                  aria-label={editing ? '블록 편집 닫기' : '블록 텍스트 편집'}
-                  aria-expanded={editing}
-                  title={editing ? '편집 닫기' : '텍스트 편집'}
+                  data-edit-toggle
+                  onClick={event => {
+                    anchorRef.current = { blockId: block.id, top: event.currentTarget.parentElement!.getBoundingClientRect().top }
+                    setEditingBlockId(block.id)
+                  }}
+                  aria-label="블록 텍스트 편집"
+                  aria-expanded={false}
+                  title="텍스트 편집"
                   className="absolute right-0 top-0 flex size-8 items-center justify-center rounded border border-gray-200 bg-white"
                 >
-                  <Icon name={editing ? 'check' : 'pencil'} />
+                  <Icon name="pencil" />
                 </button>
               ),
-              fields: editing ? <PreviewBlockFields block={block} language={language} onChange={onBlockChange} /> : undefined,
+              fields: editing ? (
+                <PreviewBlockFields block={block} language={language} onChange={onBlockChange}
+                  onClose={row => {
+                    anchorRef.current = { blockId: block.id, lineId: row.dataset.editRow, top: row.getBoundingClientRect().top }
+                    setEditingBlockId(null)
+                  }} />
+              ) : undefined,
             }
           }}
         />
