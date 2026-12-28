@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "믹스콜 에디터 ver 0.20",
+  title: "믹스콜 에디터 ver 0.21",
   description: "아이돌 공연 콜/믹스 콜표 제작 및 공유 도구",
   robots: {
     index: false,
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: "믹스콜 에디터 ver 0.20",
+    title: "믹스콜 에디터 ver 0.21",
     description: "아이돌 공연 콜/믹스 콜표를 쉽게 만들고 공유해요",
     url: "https://mix-call-editor.vercel.app",
     siteName: "믹스콜 에디터",
@@ -43,7 +43,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "믹스콜 에디터 ver 0.20",
+    title: "믹스콜 에디터 ver 0.21",
     description: "아이돌 공연 콜/믹스 콜표를 쉽게 만들고 공유해요",
     images: ["https://mix-call-editor.vercel.app/og-image.png"],
   },
@@ -68,6 +68,12 @@ export default function RootLayout({
               grek@kakao.com
             </a>
             .
+          </p>
+          {/* 새 탭으로 열어 에디터에서 저장하지 않은 내용이 사라지지 않게 한다 */}
+          <p className="mt-1">
+            <a href="/updates" target="_blank" className="underline underline-offset-2 hover:text-gray-600">
+              업데이트 내역
+            </a>
           </p>
         </footer>
         <Analytics />
