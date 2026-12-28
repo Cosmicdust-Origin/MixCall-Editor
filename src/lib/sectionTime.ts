@@ -9,6 +9,15 @@ export function parseTimeInput(input: string): number | null {
   return toSeconds(match[1], match[2], match[3])
 }
 
+// 시간 칸 전용. 휴대폰 숫자 키보드에는 콜론이 없어서 숫자만 쳐도 뒤에서부터 두 자리씩 끊어 읽는다
+// "625" → 6:25, "12345" → 1:23:45, "25" → 0:25
+export function parseTimeField(input: string): number | null {
+  const text = input.trim()
+  if (!/^\d{1,6}$/.test(text)) return parseTimeInput(text)
+  const digits = text.padStart(3, '0')
+  return toSeconds(digits.slice(0, -4) || undefined, digits.slice(-4, -2), digits.slice(-2))
+}
+
 function toSeconds(hour: string | undefined, minute: string, second: string): number | null {
   const s = Number(second)
   if (s > 59) return null

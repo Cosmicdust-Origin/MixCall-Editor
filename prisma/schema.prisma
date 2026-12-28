@@ -82,9 +82,11 @@ model CallSheet {
 
 model SheetInviteLink {
   sheetId   String    @id
-  tokenHash String    @unique
+  tokenHash String // 여러 콜표를 한 링크로 초대하면 같은 값을 함께 쓴다
   expiresAt DateTime
   sheet     CallSheet @relation(fields: [sheetId], references: [id], onDelete: Cascade)
+
+  @@index([tokenHash])
 }
 
 model SheetCollaborator {

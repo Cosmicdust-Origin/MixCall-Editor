@@ -2,12 +2,18 @@
 
 import { useRef, useState } from 'react'
 import Icon from '@/components/Icon'
-import { supabase } from '@/lib/supabase'
+import InviteLinkField from '@/components/InviteLinkField'
+import { inviteUrl, requestInvites } from '@/lib/sheetInvites'
 
 type Collaborator = { userId: string; user: { nickname: string | null } }
 
 // 자주 쓰지 않는 기능이라 작은 버튼만 두고, 누를 때만 창으로 띄운다
-export default function CollaboratorManager({ sheetId, sheetTitle, className }: { sheetId: string; sheetTitle: string; className: string }) {
+export default function CollaboratorManager({ sheetId, sheetTitle, className, onInviteMany }: {
+  sheetId: string
+  sheetTitle: string
+  className: string
+  onInviteMany?: () => void // 여러 곡을 고르는 화면이 있을 때만
+}) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const [open, setOpen] = useState(false)
   const [people, setPeople] = useState<Collaborator[]>([])
@@ -20,24 +26,15 @@ export default function CollaboratorManager({ sheetId, sheetTitle, className }: 
     setBusy(true)
     setMessage('')
     try {
-      const { data: { session } } = await supabase.auth.getSession()
-      if (!session) throw new Error('다시 로그인해 주세요.')
-      const headers = { Authorization: `Bearer ${session.access_token}`, 'Content-Type': 'application/json' }
       if (action) {
-        const response = await fetch('/api/sheet-invitations', {
-          method: 'POST', headers, body: JSON.stringify({ action, sheetId, userId }),
-        })
-        const data = await response.json()
-        if (!response.ok) throw new Error(data.error)
+        const data = await requestInvites({ action, sheetId, userId })
         if (action === 'create') {
-          setLink(`${window.location.origin}/invite#${data.token}`)
+          setLink(inviteUrl(data.token))
           setExpiresAt(data.expiresAt)
         }
         if (action === 'cancel') setLink('')
       }
-      const response = await fetch(`/api/sheet-invitations?sheetId=${encodeURIComponent(sheetId)}`, { headers })
-      const data = await response.json()
-      if (!response.ok) throw new Error(data.error)
+      const data = await requestInvites(undefined, sheetId)
       setPeople(data.collaborators)
       setExpiresAt(data.expiresAt)
       if (!data.expiresAt) setLink('')
@@ -76,18 +73,11 @@ export default function CollaboratorManager({ sheetId, sheetTitle, className }: 
               className="rounded-lg border border-gray-200 px-3 py-2 text-xs text-gray-700 disabled:opacity-40">링크 취소</button>}
           </div>
           {expiresAt && <p className="text-xs text-gray-600">한 번만 쓸 수 있고, {new Date(expiresAt).toLocaleString('ko-KR')}에 만료돼요</p>}
-          {link && <div className="flex flex-wrap gap-2">
-            <input aria-label="공동 편집 초대 링크" readOnly value={link} onFocus={event => event.currentTarget.select()}
-              className="min-w-36 flex-1 rounded-lg border border-gray-300 px-2 py-1 text-xs" />
-            <button type="button" className="rounded-lg border border-gray-200 px-2 py-1 text-xs" onClick={async () => {
-              try {
-                await navigator.clipboard.writeText(link)
-                setMessage('초대 링크를 복사했어요.')
-              } catch {
-                setMessage('입력칸의 링크를 선택해 복사해 주세요.')
-              }
-            }}>링크 복사</button>
-          </div>}
+          {link && <InviteLinkField link={link} onMessage={setMessage} />}
+          {onInviteMany && (
+            <button type="button" onClick={() => { dialogRef.current?.close(); onInviteMany() }}
+              className="touch-command justify-self-start rounded-lg border border-gray-200 px-3 py-2 text-xs text-gray-700">여러 곡 함께 초대</button>
+          )}
           {message && <p role="status" className="text-xs text-gray-700">{message}</p>}
           {!people.length && !busy && !message && <p className="text-xs text-gray-500">공동 편집자가 없어요.</p>}
           <ul className="divide-y divide-gray-200">

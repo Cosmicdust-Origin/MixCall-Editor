@@ -1,7 +1,8 @@
 import { createHash, randomBytes } from 'node:crypto'
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { lockSheet } from '@/lib/sheetAccess'
+import { lockSheets } from '@/lib/sheetAccess'
+import { MAX_INVITE_SHEETS } from '@/lib/inviteLimits'
 import { getUserIdFromRequest } from '@/lib/supabaseServer'
 
 const error = (message: string, status: number) => NextResponse.json({ error: message }, { status })
@@ -37,56 +38,63 @@ export async function POST(req: NextRequest) {
   if (body?.action === 'inspect' || body?.action === 'accept') {
     if (!validToken(body.token)) return error(unavailable, 410)
     const tokenHash = hash(body.token)
-    const invite = await prisma.sheetInviteLink.findUnique({
-      where: { tokenHash },
-      select: { sheetId: true, expiresAt: true, sheet: {
+    const invites = await prisma.sheetInviteLink.findMany({
+      where: { tokenHash, expiresAt: { gt: new Date() } },
+      orderBy: [{ sheet: { artistName: 'asc' } }, { sheet: { songTitle: 'asc' } }],
+      select: { sheetId: true, sheet: {
         select: { userId: true, artistName: true, songTitle: true, user: { select: { nickname: true } } },
       } },
     })
-    if (!invite || invite.expiresAt <= new Date()) return error(unavailable, 410)
-    if (invite.sheet.userId === userId) return error('본인이 만든 초대는 수락할 수 없습니다.', 400)
+    if (!invites.length) return error(unavailable, 410)
+    if (invites.some(invite => invite.sheet.userId === userId)) return error('본인이 만든 초대는 수락할 수 없습니다.', 400)
     if (body.action === 'inspect') {
-      const { artistName, songTitle, user } = invite.sheet
-      return NextResponse.json({ artistName, songTitle, nickname: user.nickname })
+      return NextResponse.json({
+        sheets: invites.map(({ sheetId, sheet: { artistName, songTitle } }) => ({ id: sheetId, artistName, songTitle })),
+        nickname: invites[0].sheet.user.nickname,
+      })
     }
 
-    const accepted = await prisma.$transaction(async tx => {
-      await lockSheet(tx, invite.sheetId)
-      const claimed = await tx.sheetInviteLink.deleteMany({
-        where: { sheetId: invite.sheetId, tokenHash, expiresAt: { gt: new Date() } },
-      })
-      if (!claimed.count) return false
+    const sheetIds = await prisma.$transaction(async tx => {
+      await lockSheets(tx, invites.map(invite => invite.sheetId))
+      // 잠그는 사이 취소됐거나 새 링크로 바뀐 콜표는 빠진다
+      const where = { tokenHash, expiresAt: { gt: new Date() } }
+      const claimed = (await tx.sheetInviteLink.findMany({ where, select: { sheetId: true } })).map(link => link.sheetId)
+      if (!claimed.length) return []
+      await tx.sheetInviteLink.deleteMany({ where: { tokenHash, sheetId: { in: claimed } } })
       await tx.profile.upsert({ where: { id: userId }, create: { id: userId }, update: {} })
       const acceptedAt = new Date()
-      await tx.sheetCollaborator.upsert({
-        where: { sheetId_userId: { sheetId: invite.sheetId, userId } },
-        create: { sheetId: invite.sheetId, userId, acceptedAt },
-        update: { acceptedAt },
-      })
-      return true
+      await tx.sheetCollaborator.updateMany({ where: { userId, sheetId: { in: claimed } }, data: { acceptedAt } })
+      await tx.sheetCollaborator.createMany({ data: claimed.map(sheetId => ({ sheetId, userId, acceptedAt })), skipDuplicates: true })
+      return claimed
     })
-    return accepted ? NextResponse.json({ sheetId: invite.sheetId }) : error(unavailable, 410)
+    return sheetIds.length ? NextResponse.json({ sheetIds }) : error(unavailable, 410)
   }
 
-  const sheetId = typeof body?.sheetId === 'string' ? body.sheetId.trim() : ''
-  if (!sheetId || sheetId.length > 128) return error('콜표 ID를 확인해 주세요.', 400)
+  // 링크 만들기와 취소는 여러 콜표를 한 번에 받는다
+  const ids: unknown[] = Array.isArray(body?.sheetIds) ? body.sheetIds : [body?.sheetId]
+  if (!ids.length || !ids.every((id): id is string => typeof id === 'string' && id.trim().length > 0 && id.length <= 128)) {
+    return error('콜표 ID를 확인해 주세요.', 400)
+  }
+  const sheetIds = [...new Set(ids.map(id => id.trim()))]
+  if (sheetIds.length > MAX_INVITE_SHEETS) return error(`한 번에 ${MAX_INVITE_SHEETS}곡까지 초대할 수 있어요.`, 400)
   const result = await prisma.$transaction(async tx => {
-    await lockSheet(tx, sheetId)
-    const sheet = await tx.callSheet.findFirst({ where: { id: sheetId, userId }, select: { id: true } })
-    if (!sheet) return error('초대 관리 권한이 없습니다.', 403)
+    await lockSheets(tx, sheetIds)
+    const owned = await tx.callSheet.count({ where: { id: { in: sheetIds }, userId } })
+    if (owned !== sheetIds.length) return error('초대 관리 권한이 없습니다.', 403)
     if (body.action === 'create') {
       const token = randomBytes(32).toString('base64url')
       const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000)
       const tokenHash = hash(token)
-      await tx.sheetInviteLink.upsert({ where: { sheetId }, create: { sheetId, tokenHash, expiresAt }, update: { tokenHash, expiresAt } })
+      await tx.sheetInviteLink.deleteMany({ where: { sheetId: { in: sheetIds } } })
+      await tx.sheetInviteLink.createMany({ data: sheetIds.map(sheetId => ({ sheetId, tokenHash, expiresAt })) })
       return NextResponse.json({ token, expiresAt })
     }
     if (body.action === 'cancel') {
-      await tx.sheetInviteLink.deleteMany({ where: { sheetId } })
+      await tx.sheetInviteLink.deleteMany({ where: { sheetId: { in: sheetIds } } })
       return NextResponse.json({ ok: true })
     }
-    if (body.action === 'revoke' && typeof body.userId === 'string') {
-      await tx.sheetCollaborator.deleteMany({ where: { sheetId, userId: body.userId } })
+    if (body.action === 'revoke' && typeof body.userId === 'string' && sheetIds.length === 1) {
+      await tx.sheetCollaborator.deleteMany({ where: { sheetId: sheetIds[0], userId: body.userId } })
       return NextResponse.json({ ok: true })
     }
     return error('초대 요청을 확인해 주세요.', 400)

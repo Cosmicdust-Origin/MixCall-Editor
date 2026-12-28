@@ -8,6 +8,7 @@ import NotificationBell from '@/components/NotificationBell'
 import type { User } from '@supabase/supabase-js'
 import Icon from '@/components/Icon'
 import { matchesSearch } from '@/lib/sheetSearch'
+import BulkInviteBar from '@/components/BulkInviteBar'
 import CollaboratorManager from '@/components/editor/CollaboratorManager'
 
 interface TagItem {
@@ -55,11 +56,13 @@ const matchesView = (
     && matchesSearch({ ...sheet, tags }, query, 'all')
 }
 
-function TagButtons({ tags, onSelect }: { tags: TagItem[]; onSelect: (name: string) => void }) {
+function TagButtons({ tags, onSelect }: { tags: TagItem[]; onSelect?: (name: string) => void }) {
   if (tags.length === 0) return null
   return (
     <div className="flex flex-wrap gap-1 mt-1.5">
-      {tags.map(({ tag }) => (
+      {tags.map(({ tag }) => !onSelect ? (
+        <span key={tag.name} className="touch-command inline-flex max-w-full items-center break-words text-xs px-1.5 py-0.5 rounded-full bg-gray-50 text-gray-600 border border-gray-100">#{tag.name}</span>
+      ) : (
         <button key={tag.name} type="button" onClick={() => onSelect(tag.name)}
           className="touch-command max-w-full break-words text-left text-xs px-1.5 py-0.5 rounded-full bg-gray-50 text-gray-600 border border-gray-100 hover:border-gray-300 hover:text-gray-700 transition-colors">
           #{tag.name}
@@ -77,6 +80,8 @@ export default function MyPage() {
   const [user, setUser] = useState<User | null>(null)
   const [view, setView] = useState<View>({ tab: 'my', query: '', tag: '' })
   const { tab, query, tag } = view
+  // 여러 곡을 함께 초대하려고 고르는 중이면 고른 콜표 ID. 평소에는 null
+  const [picked, setPicked] = useState<ReadonlySet<string> | null>(null)
 
   useEffect(() => {
     supabase.auth.getSession().then(async ({ data: { session } }) => {
@@ -110,6 +115,7 @@ export default function MyPage() {
   const changeView = (changes: Partial<View>) => {
     const next = { ...view, ...changes }
     setView(next)
+    if (next.tab !== 'my') setPicked(null)
     const params = new URLSearchParams()
     if (next.tab === 'bookmarks') params.set('tab', next.tab)
     if (next.query.trim()) params.set('q', next.query.trim())
@@ -128,6 +134,16 @@ export default function MyPage() {
   const visibleSheets = sheets.filter(sheet => matchesView(sheet, view))
   const visibleBookmarks = bookmarks.filter(bookmark => matchesView(bookmark.sheet, view))
   const showSearch = !loading && (tab === 'my' ? sheets.length > 0 : bookmarks.length > 0)
+
+  const ownSheets = sheets.filter(sheet => sheet.userId === user?.id)
+  const pickable = visibleSheets.filter(sheet => sheet.userId === user?.id)
+  const allPicked = pickable.length > 0 && pickable.every(sheet => picked?.has(sheet.id))
+
+  const setPickedSheets = (ids: string[], on: boolean) => setPicked(current => {
+    const next = new Set(current)
+    ids.forEach(id => on ? next.add(id) : next.delete(id))
+    return next
+  })
 
   const handleDelete = async (id: string) => {
     if (!confirm('삭제할까요?')) return
@@ -173,7 +189,7 @@ export default function MyPage() {
         </div>
       </header>
 
-      <main className="max-w-2xl mx-auto px-4 py-6">
+      <main className={`max-w-2xl mx-auto px-4 pt-6 ${picked ? 'pb-32' : 'pb-6'}`}>
         {/* 탭 */}
         <div className="flex gap-1 mb-4 bg-gray-100 rounded-[10px] p-1">
           <button
@@ -239,26 +255,45 @@ export default function MyPage() {
             </div>
           ) : (
             <div className="flex flex-col gap-3">
-              {visibleSheets.map(sheet => (
+              {visibleSheets.map(sheet => {
+                const isOwner = sheet.userId === user?.id
+                const info = <>
+                  <div className="flex items-center gap-2">
+                    <span className={`inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full ${sheet.isPublic ? 'bg-green-50 text-green-600' : 'bg-gray-100 text-gray-400'}`}>
+                      {sheet.isPublic ? <><Icon name="globe" />공개</> : <><Icon name="lock" />비공개</>}
+                    </span>
+                    {!isOwner && <span className="text-xs text-blue-700">공동 편집</span>}
+                  </div>
+                  {sheet.artistName && <p className="text-xs text-gray-600 mt-1 truncate">{sheet.artistName}</p>}
+                  <p className={`font-medium text-gray-800 truncate ${sheet.artistName ? '' : 'mt-1'}`}>
+                    {sheet.songTitle || '제목 없음'}
+                  </p>
+                  <p className="text-xs text-gray-600 mt-0.5">
+                    {new Date(sheet.updatedAt).toLocaleDateString('ko-KR')}
+                  </p>
+                </>
+
+                // 고르는 중에는 카드 전체가 체크박스가 된다. 남이 공유한 콜표는 초대할 권한이 없어 고를 수 없다
+                if (picked) return (
+                  <label key={sheet.id}
+                    className={`flex items-center gap-3 rounded-[21px] border p-4 ${!isOwner ? 'border-gray-100 bg-white opacity-50' : picked.has(sheet.id) ? 'cursor-pointer border-gray-800 bg-gray-50' : 'cursor-pointer border-gray-100 bg-white'}`}>
+                    <input type="checkbox" aria-label={`${sheet.songTitle || '제목 없음'} 선택`} disabled={!isOwner} checked={picked.has(sheet.id)}
+                      onChange={event => setPickedSheets([sheet.id], event.target.checked)} className="size-5 shrink-0 accent-gray-800" />
+                    <div className="flex-1 min-w-0">
+                      {info}
+                      <TagButtons tags={sheet.tags} />
+                    </div>
+                  </label>
+                )
+
+                return (
                 <div key={sheet.id}
                   className="bg-white rounded-[21px] border border-gray-100 p-4">
                   <div className="flex items-center justify-between">
                   <div className="flex-1 min-w-0">
                     {/* 비공개 콜표는 공개 화면이 없어서 에디터로 연다 */}
                     <Link href={sheet.isPublic ? `/sheet/${sheet.id}` : `/editor?id=${sheet.id}`} className="block">
-                      <div className="flex items-center gap-2">
-                        <span className={`inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full ${sheet.isPublic ? 'bg-green-50 text-green-600' : 'bg-gray-100 text-gray-400'}`}>
-                          {sheet.isPublic ? <><Icon name="globe" />공개</> : <><Icon name="lock" />비공개</>}
-                        </span>
-                        {sheet.userId !== user?.id && <span className="text-xs text-blue-700">공동 편집</span>}
-                      </div>
-                      {sheet.artistName && <p className="text-xs text-gray-600 mt-1 truncate">{sheet.artistName}</p>}
-                      <p className={`font-medium text-gray-800 truncate ${sheet.artistName ? '' : 'mt-1'}`}>
-                        {sheet.songTitle || '제목 없음'}
-                      </p>
-                      <p className="text-xs text-gray-600 mt-0.5">
-                        {new Date(sheet.updatedAt).toLocaleDateString('ko-KR')}
-                      </p>
+                      {info}
                     </Link>
                     <TagButtons tags={sheet.tags} onSelect={selectTag} />
                   </div>
@@ -268,16 +303,18 @@ export default function MyPage() {
                     <button onClick={() => router.push(`/editor?id=${sheet.id}`)}
                       className="touch-command text-xs px-3 py-1.5 rounded border border-gray-200 text-gray-600 hover:text-gray-700">
                       편집</button>
-                    {sheet.userId === user?.id && <button onClick={() => handleDelete(sheet.id)}
+                    {isOwner && <button onClick={() => handleDelete(sheet.id)}
                       className="touch-command text-xs px-3 py-1.5 rounded border border-red-200 text-red-700 hover:bg-red-50 active:bg-red-100">
                       삭제</button>}
                     </div>
-                    {sheet.userId === user?.id && <CollaboratorManager sheetId={sheet.id} sheetTitle={sheet.songTitle || ''}
+                    {isOwner && <CollaboratorManager sheetId={sheet.id} sheetTitle={sheet.songTitle || ''}
+                      onInviteMany={ownSheets.length > 1 ? () => setPicked(new Set([sheet.id])) : undefined}
                       className="touch-icon inline-flex items-center justify-center text-xs px-3 py-1.5 rounded border border-gray-200 text-gray-600 hover:text-gray-700" />}
                   </div>
                   </div>
                 </div>
-              ))}
+                )
+              })}
             </div>
           )
         ) : (
@@ -323,6 +360,15 @@ export default function MyPage() {
           )
         )}
       </main>
+
+      {picked && (
+        <BulkInviteBar
+          selected={ownSheets.filter(sheet => picked.has(sheet.id))}
+          selectAllLabel={`${searching ? '검색 결과 ' : ''}전체 ${allPicked ? '해제' : '선택'}`}
+          onSelectAll={pickable.length ? () => setPickedSheets(pickable.map(sheet => sheet.id), !allPicked) : undefined}
+          onExit={() => setPicked(null)}
+        />
+      )}
     </div>
   )
 }

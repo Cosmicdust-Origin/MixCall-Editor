@@ -17,7 +17,7 @@ export default function UpdatesPage() {
       </header>
       <main className="max-w-2xl mx-auto px-4 py-6 break-keep">
         <h1 className="text-lg font-bold text-gray-900">업데이트 내역</h1>
-        <p className="mt-1 text-xs text-gray-600">주요 기능만 간단히 적었어요.</p>
+        <p className="mt-1 text-xs text-gray-600">주요 기능만 기재</p>
         <ul className="mt-4 divide-y divide-gray-200">
           {UPDATES.map(entry => (
             <li key={entry.title} className="py-4">
@@ -25,9 +25,9 @@ export default function UpdatesPage() {
                 {entry.title}
                 {entry.date && <span className="text-xs font-normal text-gray-600">{entry.date}</span>}
               </h2>
-              {entry.items.map(item => (
-                <p key={item} className="mt-1 text-sm leading-relaxed text-gray-700">{item}</p>
-              ))}
+              <ul className="mt-1 list-disc pl-5 text-sm leading-relaxed text-gray-700">
+                {entry.items.map(item => <li key={item}>{item}</li>)}
+              </ul>
             </li>
           ))}
         </ul>

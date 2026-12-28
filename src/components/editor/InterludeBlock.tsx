@@ -10,7 +10,7 @@ import {
   SECTION_GROUPS,
   getSectionCategory,
 } from '@/lib/sectionLabels'
-import { extractTimeFromLabel, formatTime, parseTimeInput } from '@/lib/sectionTime'
+import { extractTimeFromLabel, formatTime, parseTimeField } from '@/lib/sectionTime'
 import BlockWrapper from './BlockWrapper'
 import { useAdvancedEditor } from './EditorModeContext'
 import MixContentEditor from './MixContentEditor'
@@ -42,7 +42,7 @@ export default function InterludeBlockComp({ block, onChange, ...wrapperProps }:
   // 시각 입력 초안 (null = 편집 중 아님). 평소엔 block.time을 그대로 보여 되돌리기가 바로 반영된다
   const [timeDraft, setTimeDraft] = useState<string | null>(null)
   const timeValue = timeDraft ?? (block.time !== undefined ? formatTime(block.time) : '')
-  const timeInvalid = timeDraft !== null && timeDraft.trim() !== '' && parseTimeInput(timeDraft) === null
+  const timeInvalid = timeDraft !== null && timeDraft.trim() !== '' && parseTimeField(timeDraft) === null
   const labelTime = block.time === undefined ? extractTimeFromLabel(block.label) : null
 
   const commitTime = () => {
@@ -50,7 +50,7 @@ export default function InterludeBlockComp({ block, onChange, ...wrapperProps }:
       if (timeDraft.trim() === '') {
         onChange({ ...block, time: undefined })
       } else {
-        const parsed = parseTimeInput(timeDraft)
+        const parsed = parseTimeField(timeDraft)
         if (parsed !== null) onChange({ ...block, time: parsed })
       }
     }

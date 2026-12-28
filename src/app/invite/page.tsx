@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 import { clearInvite, rememberInvite } from '@/lib/inviteReturn'
 
-type Invitation = { artistName: string | null; songTitle: string | null; nickname: string | null }
+type Invitation = { sheets: { id: string; artistName: string | null; songTitle: string | null }[]; nickname: string | null }
 
 async function request(action: 'inspect' | 'accept', token: string, accessToken: string) {
   const response = await fetch('/api/sheet-invitations', {
@@ -63,8 +63,8 @@ export default function InvitePage() {
         setInvitation(null)
         return
       }
-      const { sheetId } = await request('accept', token, session.access_token)
-      router.replace(`/editor?id=${encodeURIComponent(sheetId)}`)
+      const { sheetIds } = await request('accept', token, session.access_token)
+      router.replace(sheetIds.length === 1 ? `/editor?id=${encodeURIComponent(sheetIds[0])}` : '/my')
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : '초대를 수락하지 못했어요.')
     } finally {
@@ -76,14 +76,19 @@ export default function InvitePage() {
     <main className="mx-auto grid max-w-md gap-3 px-4 py-12">
       <h1 className="text-xl font-bold text-gray-900">공동 편집 초대</h1>
       {invitation && <>
-        <div className="min-w-0 break-words">
-          {invitation.artistName && <p className="text-sm text-gray-600">{invitation.artistName}</p>}
-          <p className="text-lg font-medium text-gray-900">{invitation.songTitle || '제목 없음'}</p>
-        </div>
+        {invitation.sheets.length > 1 && <p className="font-medium text-gray-900">{invitation.sheets.length}곡</p>}
+        <ul className={invitation.sheets.length > 1 ? 'max-h-[50dvh] divide-y divide-gray-200 overflow-y-auto rounded-xl border border-gray-200 bg-white px-4' : ''}>
+          {invitation.sheets.map(sheet => (
+            <li key={sheet.id} className={`min-w-0 break-words ${invitation.sheets.length > 1 ? 'py-2' : ''}`}>
+              {sheet.artistName && <p className="text-sm text-gray-600">{sheet.artistName}</p>}
+              <p className={`font-medium text-gray-900 ${invitation.sheets.length > 1 ? '' : 'text-lg'}`}>{sheet.songTitle || '제목 없음'}</p>
+            </li>
+          ))}
+        </ul>
         <p className="text-sm text-gray-600">{invitation.nickname || '콜표 소유자'}님의 초대</p>
         <button type="button" disabled={busy} onClick={() => void accept()}
           className="justify-self-start rounded-lg bg-gray-900 px-4 py-2 text-sm text-white disabled:opacity-40">
-          {busy ? '수락 중…' : '수락하고 편집하기'}
+          {busy ? '수락 중…' : invitation.sheets.length > 1 ? '모두 수락하기' : '수락하고 편집하기'}
         </button>
       </>}
       {needsLogin && <Link href="/login" className="justify-self-start rounded-lg bg-gray-900 px-4 py-2 text-sm text-white">로그인해서 계속</Link>}
